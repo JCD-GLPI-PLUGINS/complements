@@ -59,7 +59,7 @@ function plugin_version_formrequester()
         'version'      => PLUGIN_FORMREQUESTER_VERSION,
         'author'       => 'REINERT Joris',
         'license'      => 'GPLv3',
-        'homepage'     => '',
+        'homepage'     => 'https://lrydark.github.io/formrequester/',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_FORMREQUESTER_MIN_GLPI,
