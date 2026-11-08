@@ -2,6 +2,13 @@
 
 ## 1.1.0 — 2026-11-06
 
+### Republication du 08/11/2026 (même numéro de version)
+
+Copier les fichiers suffit : pas de « Mettre à jour » à lancer.
+
+- Le lien du plugin (Configuration → Plugins) mène à sa documentation (il était vide).
+- **Documentation** : https://lrydark.github.io/formrequester/ (guides utilisateur, administrateur et développeur).
+
 Première version pour GLPI 12 (12.0.x). La série 1.0.x reste celle de GLPI 11 (branche `GLPI_11`). Version bêta. Nom affiché : « Options du champ Demandeur (Catalogue de services) » (clé `formrequester`).
 
 
