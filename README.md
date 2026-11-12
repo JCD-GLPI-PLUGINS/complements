@@ -23,8 +23,8 @@
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | [`GLPI_12`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/src/branch/GLPI_12) | 1.1.0 | [formrequester-1.1.0_glpi12](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/releases/tag/formrequester-1.1.0_glpi12) (pré-version) |
-| 11.0.x | [`GLPI_11`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/src/branch/GLPI_11) | 1.0.0 | [formrequester-1.0.0_glpi11](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/releases/tag/formrequester-1.0.0_glpi11) (pré-version) |
+| 12.0.x | `GLPI_12` | 1.1.0 | `formrequester-1.1.0_glpi12` (pré-version) |
+| 11.0.x | `GLPI_11` | 1.0.0 | `formrequester-1.0.0_glpi11` (pré-version) |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 
