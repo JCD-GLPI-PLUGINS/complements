@@ -59,7 +59,7 @@ function plugin_version_formrequester()
         'version'      => PLUGIN_FORMREQUESTER_VERSION,
         'author'       => 'REINERT Joris',
         'license'      => 'GPLv3',
-        'homepage'     => 'https://glpi-jcd.github.io/formrequester/',
+        'homepage'     => 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/src/branch/GLPI_11/docs/index.md',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_FORMREQUESTER_MIN_GLPI,

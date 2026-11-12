@@ -19,7 +19,7 @@ Les formulaires du Catalogue de services sont ceux de GLPI 11 et 12 (**Administr
 ## Installer
 
 1. Téléchargez l'archive de la version qui correspond à votre GLPI, depuis les
-   [releases du dépôt](https://github.com/GLPI-JCD/formrequester/releases) (préversions).
+   [releases du dépôt](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/releases) (préversions).
 2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `formrequester`.
 3. **Configuration → Plugins** : **Installer**, puis **Activer** le plugin **Options du champ Demandeur (Catalogue
    de services)**.
