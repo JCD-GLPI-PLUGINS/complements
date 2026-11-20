@@ -1,6 +1,6 @@
 # Options du champ Demandeur (Catalogue de services)
 
-[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3-6e7781)
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
 
 > 📖 **Documentation complète : [lire la documentation](docs/index.md)**
 >
@@ -50,4 +50,4 @@ Pour une mise à jour, les droits et les réglages, suivez le [guide administrat
 
 ## Licence
 
-Distribué sous licence GNU GPL v3. © JCD Groupe — Joris Reinert.
+Distribué sous licence GNU GPL v3 ou ultérieure. © JCD Groupe — Joris Reinert. Le texte complet est dans le fichier [LICENSE](LICENSE).

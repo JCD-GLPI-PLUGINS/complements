@@ -58,7 +58,7 @@ function plugin_version_formrequester()
         'name'         => __('Options du champ Demandeur (Catalogue de services)', 'formrequester'),
         'version'      => PLUGIN_FORMREQUESTER_VERSION,
         'author'       => 'REINERT Joris',
-        'license'      => 'GPLv3',
+        'license'      => 'GPLv3+',
         'homepage'     => 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/formrequester/src/branch/GLPI_11/docs/index.md',
         'requirements' => [
             'glpi' => [
