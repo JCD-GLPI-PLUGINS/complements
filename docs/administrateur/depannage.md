@@ -12,6 +12,17 @@ nav_order: 3
 - La question *Entité* n'est pas celle que la destination utilise pour l'entité, ou il y en a plusieurs candidates
   (voir [Réglage d'un formulaire](configuration.md)) ; le journal le signale.
 
+## L'option « Liste par entité » est grisée
+
+Elle serait sans effet ; la bulle, au survol, dit pourquoi :
+
+- le formulaire n'a pas de question *Entité* ;
+- la destination du formulaire ne prend pas l'entité dans cette question (par exemple « Depuis le formulaire » ou
+  une entité fixe) ;
+- plusieurs questions *Entité* pourraient servir.
+
+Déjà cochée, elle reste décochable. Le serveur refuse aussi de l'activer dans ces cas.
+
 ## La case E-mails ne se coche pas, ou se décoche
 
 - Le formulaire n'était pas enregistré : enregistrez-le, la page se recharge, recochez.

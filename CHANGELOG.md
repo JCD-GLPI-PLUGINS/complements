@@ -1,5 +1,20 @@
 # Journal des changements
 
+## 1.0.0 — 2026-11-20
+
+**Numéro commun avec GLPI 11.** La version pour GLPI 12 porte désormais le même numéro que celle pour GLPI 11 : **1.0.0** (elle s'appelait 1.1.0). Seule l'étiquette dit la série : `formrequester-1.0.0_glpi11` et `formrequester-1.0.0_glpi12`.
+
+Depuis la 1.1.0 :
+
+- liens vers la documentation sur le Forgejo de JCD ;
+- « Liste par entité » : la liste couvre l'entité choisie **et ses sous-entités** ; une question *Entité* réglée
+  par défaut sur l'entité racine (ou une entité parente) ne bloque plus la recherche : on trouve le demandeur, puis
+  son entité se remplit. Dans l'éditeur, l'option est grisée quand elle serait sans effet (pas de question *Entité*,
+  question que la destination n'utilise pas, ou plusieurs), raison au survol ; déjà activée, elle reste décochable ;
+  le serveur refuse aussi de l'activer dans ces cas.
+
+Aucun changement de base. Mise à jour : remplacer le dossier du plugin, puis « Mettre à jour » dans Configuration → Plugins (GLPI le propose, le numéro ayant changé), puis « Activer ».
+
 ## 1.1.0 — 2026-11-06
 
 ### Republication du 08/11/2026 (même numéro de version)
