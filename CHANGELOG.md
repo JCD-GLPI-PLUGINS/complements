@@ -2,6 +2,8 @@
 
 ## 1.0.0 — 2026-11-20
 
+Licence (20/11/2026) : GNU GPL v3 ou ultérieure, la même pour tous les plugins ; texte complet dans `LICENSE`.
+
 **Numéro commun avec GLPI 11.** La version pour GLPI 12 porte désormais le même numéro que celle pour GLPI 11 : **1.0.0** (elle s'appelait 1.1.0). Seule l'étiquette dit la série : `formrequester-1.0.0_glpi11` et `formrequester-1.0.0_glpi12`.
 
 Depuis la 1.1.0 :
