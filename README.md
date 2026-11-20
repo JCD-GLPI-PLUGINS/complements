@@ -12,7 +12,7 @@
 
 ## Ce que fait le plugin
 
-- **Liste par entité, comme dans un ticket** : mêmes utilisateurs et groupes que le champ Demandeur d'un ticket.
+- **Liste par entité, comme dans un ticket** : mêmes utilisateurs et groupes que le champ Demandeur d'un ticket (entité choisie et ses sous-entités).
 - **Le demandeur choisit l'entité** : l'entité se remplit avec la règle du ticket.
 - **E-mails** : une adresse tapée devient un demandeur par mail dans le ticket (question E-mail cachée, gérée par le plugin).
 - **« Obligatoire » garde son sens** : un demandeur ou une adresse.
@@ -23,7 +23,7 @@
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | `GLPI_12` | 1.1.0 | `formrequester-1.1.0_glpi12` (pré-version) |
+| 12.0.x | `GLPI_12` | 1.0.0 | `formrequester-1.0.0_glpi12` (pré-version) |
 | 11.0.x | `GLPI_11` | 1.0.0 | `formrequester-1.0.0_glpi11` (pré-version) |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.

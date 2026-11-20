@@ -43,7 +43,7 @@ flowchart LR
 | GLPI | Version du plugin | Branche |
 |---|---|---|
 | GLPI 11.0.x | 1.0.0 (bêta) | `GLPI_11` |
-| GLPI 12.0.x | 1.1.0 (bêta) | `GLPI_12` |
+| GLPI 12.0.x | 1.0.0 (bêta) | `GLPI_12` |
 
 Le plugin est en **bêta** : les releases sont des préversions. Les écrans sont les mêmes dans les deux versions. Les
 captures viennent d'une instance de test : **toutes les données sont fictives**.

@@ -227,10 +227,10 @@ class PluginFormrequesterRequester
     }
 
     /**
-     * Demandeurs possibles, exactement ceux du champ Demandeur d'un ticket : même fonction de GLPI
-     * (Dropdown::getDropdownActors), donc mêmes droits, groupes « demandeur » et filtre d'entité — les utilisateurs
-     * ayant un profil récursif sur une entité parente en font partie, comme dans le ticket. Sans entité choisie : toutes
-     * les entités actives, comme un ticket encore sans demandeur.
+     * Demandeurs possibles, ceux du champ Demandeur d'un ticket : même fonction de GLPI (Dropdown::getDropdownActors),
+     * donc mêmes droits, groupes « demandeur » et filtre d'entité — les utilisateurs ayant un profil récursif sur une
+     * entité parente en font partie, comme dans le ticket. Le filtre couvre l'entité choisie et ses sous-entités (voir
+     * entityScope) ; sans entité choisie : toutes les entités actives, comme un ticket encore sans demandeur.
      *
      * @return array{results: array<int, mixed>, more: bool}
      */
@@ -261,7 +261,7 @@ class PluginFormrequesterRequester
             'users_right'        => 'all',
             'itemtype'           => Ticket::class,
             'items_id'           => -1,
-            'entity_restrict'    => json_encode($entities_id >= 0 ? $entities_id : -1),
+            'entity_restrict'    => json_encode(self::entityScope($entities_id)),
             'searchText'         => $text,
             'returned_itemtypes' => $returned_itemtypes,
             'page'               => max(1, $page),
@@ -309,6 +309,29 @@ class PluginFormrequesterRequester
     }
 
     /**
+     * Entités où chercher les demandeurs : l'entité choisie et ses sous-entités. Une entité parente couvre donc tout ce
+     * qu'elle contient : « Root entity » proposée par défaut dans la question Entité laisse trouver tout le monde, puis
+     * choisir un demandeur sélectionne son entité. -1 : toutes les entités actives (aucune entité choisie, ou entité
+     * qui les contient toutes, sans envoyer leur longue liste).
+     *
+     * @return int|array<int, int>
+     */
+    private static function entityScope(int $entities_id): int|array
+    {
+        if ($entities_id < 0) {
+            return -1;
+        }
+
+        $scope  = array_values(array_map('intval', getSonsOf(Entity::getTable(), $entities_id)));
+        $active = array_map('intval', $_SESSION['glpiactiveentities'] ?? []);
+        if ($active !== [] && array_diff($active, $scope) === []) {
+            return -1;
+        }
+
+        return $scope;
+    }
+
+    /**
      * Entité à donner au ticket pour ces demandeurs : la règle du formulaire de ticket (Ticket::showForm). Les entités
      * communes aux demandeurs parmi les entités actives ; l'entité déjà choisie si elle en fait partie, sinon la
      * première.
@@ -342,15 +365,17 @@ class PluginFormrequesterRequester
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * État de chaque question Demandeur enregistrée, pour l'interrupteur de l'éditeur.
+     * État de chaque question Demandeur enregistrée, pour l'interrupteur de l'éditeur ; et, pour l'option « Liste par
+     * entité », la question Entité qu'elle suivrait (entity_question).
      *
-     * @return array{questions: array<string, mixed>, email_uuids: array<int, string>}
+     * @return array{questions: array<string, mixed>, email_uuids: array<int, string>, entity_question: array{usable: bool, reason: string}}
      */
     public static function getEditorStatus(Form $form): array
     {
         $analysis    = self::analyse($form);
         $questions   = [];
         $email_uuids = [];
+        $entity      = self::entityQuestionState($analysis);
 
         foreach ($analysis['questions'] as $question) {
             if (!$question->getQuestionType() instanceof QuestionTypeRequester) {
@@ -399,7 +424,44 @@ class PluginFormrequesterRequester
             ];
         }
 
-        return ['questions' => $questions, 'email_uuids' => array_values(array_unique($email_uuids))];
+        return [
+            'questions'       => $questions,
+            'email_uuids'     => array_values(array_unique($email_uuids)),
+            'entity_question' => $entity,
+        ];
+    }
+
+    /**
+     * L'option « Liste par entité » a-t-elle une question Entité à suivre ? Celle dont la destination tire l'entité du
+     * ticket, lue comme sur la page du formulaire (getMapping). Sinon l'option est sans effet : la raison est affichée
+     * dans l'éditeur, qui grise l'interrupteur.
+     *
+     * @return array{usable: bool, reason: string}
+     */
+    private static function entityQuestionState(array $analysis): array
+    {
+        $used = [];
+        foreach ($analysis['destinations'] as $destination) {
+            $used += $destination['entities'];
+        }
+        if (count($used) === 1) {
+            return ['usable' => true, 'reason' => ''];
+        }
+
+        if (count($used) > 1) {
+            $reason = 'Sans effet ici : plusieurs questions Entité donnent l\'entité du ticket, le plugin ne sait pas '
+                . 'laquelle suivre. Gardez-en une seule, ou choisissez-la dans Destinations → Entité (« Réponse à une '
+                . 'question spécifique »).';
+        } elseif (array_filter($analysis['questions'], static fn(Question $q): bool => self::isEntityQuestion($q)) !== []) {
+            $reason = 'Sans effet ici : le ticket ne prend pas son entité dans la question Entité. Dans Destinations → '
+                . 'Entité, choisissez « Réponse à la dernière question « Entité » » ou « Réponse à une question '
+                . 'spécifique ».';
+        } else {
+            $reason = 'Sans effet ici : ce formulaire n\'a pas de question Entité, la liste n\'a rien à suivre. Ajoutez '
+                . 'une question Élément → Objet GLPI → Entité, enregistrez, et l\'option se débloque.';
+        }
+
+        return ['usable' => false, 'reason' => $reason];
     }
 
     /**
@@ -428,13 +490,20 @@ class PluginFormrequesterRequester
     }
 
     /**
-     * Option « Liste par entité, comme dans un ticket » : la liste Demandeur est limitée à l'entité choisie et choisir
-     * un demandeur remplit la question Entité. Simple réglage du plugin : le formulaire n'est pas modifié.
+     * Option « Liste par entité, comme dans un ticket » : la liste Demandeur est limitée à l'entité choisie (et à ses
+     * sous-entités) et choisir un demandeur remplit la question Entité. Simple réglage du plugin : le formulaire n'est
+     * pas modifié. Refusée sans question Entité à suivre ; la désactiver reste toujours possible.
      */
     public static function setEntityMode(Form $form, string $requester_uuid, bool $enabled): void
     {
         $requester = self::findRequesterByUuid($form, $requester_uuid);
-        $options   = self::getOptions((int) $requester->getID());
+        if ($enabled) {
+            $entity = self::entityQuestionState(self::analyse($form));
+            if (!$entity['usable']) {
+                throw new RuntimeException($entity['reason'], 409);
+            }
+        }
+        $options = self::getOptions((int) $requester->getID());
         self::saveOptions(
             (int) $requester->getID(),
             $enabled,

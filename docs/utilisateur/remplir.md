@@ -11,8 +11,10 @@ nav_order: 1
 ## La liste suit l'entité
 
 Choisissez d'abord l'**Entité** (le client). La liste **Demandeur** ne propose alors que les utilisateurs et les
-groupes de cette entité, les mêmes que dans le champ Demandeur d'un ticket (y compris ceux qui ont un profil
-récursif sur une entité parente). Sans entité choisie, la liste propose toutes vos entités.
+groupes de cette entité **et de ses sous-entités**, les mêmes que dans le champ Demandeur d'un ticket (y compris
+ceux qui ont un profil récursif sur une entité parente). Sans entité choisie, la liste propose toutes vos entités.
+Si le formulaire propose d'avance l'entité racine, tout le monde est trouvé : choisissez le demandeur, son entité se
+remplit.
 
 ## Le demandeur choisit l'entité
 

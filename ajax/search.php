@@ -4,7 +4,8 @@
  * -------------------------------------------------------------------------
  * Options du champ Demandeur (formrequester) — plugin GLPI
  * -------------------------------------------------------------------------
- * Demandeurs possibles pour la question Demandeur, limités à l'entité choisie (liste du champ Demandeur d'un ticket).
+ * Demandeurs possibles pour la question Demandeur, limités à l'entité choisie et à ses sous-entités (liste du champ
+ * Demandeur d'un ticket).
  * GET forms_id, question, entity (-1 : aucune), searchText, page, url_parameters[]
  */
 

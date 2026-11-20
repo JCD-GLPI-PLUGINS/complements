@@ -4,8 +4,8 @@
  * -------------------------------------------------------------------------
  * Page d'un formulaire du Catalogue de services : la question « Demandeur » se comporte comme le champ Demandeur
  * d'un ticket :
- *  - sa liste est limitée à l'entité choisie dans la question « Entité » (mêmes utilisateurs et groupes que le
- *    ticket, profils récursifs des entités parentes compris) ;
+ *  - sa liste est limitée à l'entité choisie dans la question « Entité » et à ses sous-entités (mêmes utilisateurs
+ *    et groupes que le ticket, profils récursifs des entités parentes compris) ;
  *  - choisir un demandeur sélectionne son entité dans la question « Entité » (même règle que le ticket) ;
  *  - une adresse mail tapée devient un demandeur par mail direct : elle est rangée dans la question « Email »
  *    reliée aux demandeurs de la destination, que le plugin masque.
@@ -729,7 +729,9 @@
 
     /**
      * Option « Liste par entité, comme dans un ticket » : un interrupteur sous « Autoriser plusieurs acteurs », dans
-     * la partie Format. Simple réglage du plugin : enregistré aussitôt, sans recharger la page.
+     * la partie Format. Simple réglage du plugin : enregistré aussitôt, sans recharger la page. Sans question Entité à
+     * suivre (état lu sur le formulaire enregistré), l'option est sans effet : grisée, la raison au survol ; déjà
+     * activée, elle reste cliquable pour pouvoir la couper.
      */
     function renderEntityMode(card, forms_id, uuid, entry, installed, state) {
         const multiple_input = editorField(card, 'is_multiple_actors', '', '[type="checkbox"]');
@@ -748,9 +750,49 @@
             format_section.append(row);
         }
         const input = row.querySelector('input');
-        input.checked = Boolean(entry?.entity_mode);
-        input.disabled = entry === null || !installed;
-        row.title = entry === null ? 'Enregistrez le formulaire pour pouvoir activer cette option.' : '';
+        const checked = Boolean(entry?.entity_mode);
+        const entity_question = state.status?.entity_question ?? {usable: true, reason: ''};
+        let reason = '';
+        if (entry === null) {
+            reason = 'Enregistrez le formulaire pour pouvoir activer cette option.';
+        } else if (!entity_question.usable) {
+            reason = entity_question.reason + (checked ? ' Vous pouvez la désactiver.' : '');
+        }
+        input.checked = checked;
+        input.disabled = entry === null || !installed || (!entity_question.usable && !checked);
+        setReason(row.querySelector('label'), reason);
+    }
+
+    /**
+     * Raison pour laquelle l'option est grisée : bulle de GLPI sur toute la ligne. La bulle d'explication du ⓘ se tait
+     * pendant ce temps (sinon deux bulles se superposent).
+     */
+    function setReason(label, text) {
+        if (!label || (label.dataset.formrequesterReason ?? '') === text) {
+            return;
+        }
+        label.dataset.formrequesterReason = text;
+        try {
+            window.bootstrap?.Tooltip?.getInstance(label)?.dispose();
+        } catch (e) {
+            // Pas de bulle à fermer.
+        }
+        label.removeAttribute('data-bs-toggle');
+        label.removeAttribute('data-bs-original-title');
+        label.removeAttribute('title');
+
+        let info = null;
+        try {
+            info = window.bootstrap?.Tooltip?.getInstance(label.querySelector('.ti-info-circle')) ?? null;
+        } catch (e) {
+            info = null;
+        }
+        if (text !== '') {
+            glpiTooltip(label, text);
+            info?.disable();
+        } else {
+            info?.enable();
+        }
     }
 
     function createEntityMode(forms_id, uuid, state) {
@@ -776,8 +818,8 @@
         info.className = 'ti ti-info-circle ms-1 text-muted';
         info.setAttribute('role', 'img');
         info.setAttribute('aria-label', 'Explication');
-        glpiTooltip(info, 'Cochée : la liste ne propose que les personnes de l\'entité choisie dans le formulaire, et '
-            + 'choisir un demandeur remplit l\'entité. Décochée : la liste habituelle de GLPI.');
+        glpiTooltip(info, 'Cochée : la liste ne propose que les personnes de l\'entité choisie dans le formulaire et de '
+            + 'ses sous-entités, et choisir un demandeur remplit l\'entité. Décochée : la liste habituelle de GLPI.');
         text.append(info);
 
         label.append(input, text);

@@ -25,7 +25,7 @@ défaut**.
 
 | Option | Où | Effet |
 |---|---|---|
-| **Liste par entité, comme dans un ticket** | Partie *Format* | La liste ne propose que les personnes de l'entité choisie ; choisir un demandeur remplit l'entité. Enregistré aussitôt, sans recharger la page. |
+| **Liste par entité, comme dans un ticket** | Partie *Format* | La liste ne propose que les personnes de l'entité choisie et de ses sous-entités ; choisir un demandeur remplit l'entité. Enregistré aussitôt, sans recharger la page. **Grisée** quand elle serait sans effet (pas de question *Entité*, question *Entité* que la destination n'utilise pas, ou plusieurs) : la raison s'affiche au survol. Déjà cochée, elle reste décochable. |
 | **E-mails** | Partie *Types autorisés*, à côté d'*Utilisateurs* et *Groupes* (le ⓘ rappelle son rôle) | Une adresse mail peut être tapée pour une personne absente de GLPI. Le formulaire doit être enregistré avant : la page se recharge. |
 
 ### Ce que fait la case E-mails

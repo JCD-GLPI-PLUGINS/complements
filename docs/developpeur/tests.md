@@ -32,4 +32,4 @@ e-mails, puis options décochées (formulaire rendu à l'état d'origine).
 
 1. Pendant la bêta : même numéro, release et tag refaits sur le nouveau commit (préversion). Après : monter
    `PLUGIN_FORMREQUESTER_VERSION` et écrire la section du `CHANGELOG.md`.
-2. Pousser, attendre la CI verte, publier la release (`formrequester-x.y.z_glpi11` ou `_glpi12`).
+2. Pousser, attendre la CI verte, publier la release (`formrequester-x.y.z_glpi11` et `_glpi12`, même numéro sur les deux branches).
