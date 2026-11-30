@@ -37,7 +37,12 @@
         }
 
         const button = api.createButton(() => {
-            api.newRequester({entity: settings.entity, onSelect: (user) => selectRequester(select, user, settings.new)});
+            api.newRequester({
+                entity: settings.entity,
+                onSelect: (user) => selectRequester(select, user),
+                // Nouveau ticket : GLPI recharge la page avec la personne choisie.
+                notice: settings.new ? '' : 'Enregistrez le ticket pour le garder.',
+            });
         });
         button.classList.add('ms-2', 'py-0');
 
@@ -56,7 +61,7 @@
      * Choisit la personne comme si elle avait été prise dans la liste : mêmes attributs que les options de GLPI, et le même
      * événement (sur un nouveau ticket, GLPI recharge alors la page pour en déduire l'entité).
      */
-    function selectRequester(select, user, is_new) {
+    function selectRequester(select, user) {
         const value = `User_${user.id}`;
         let option = Array.from(select.options).find((candidate) => candidate.value === value);
         if (!option) {
@@ -72,10 +77,6 @@
         }
         option.selected = true;
         $(select).trigger('change').trigger({type: 'select2:select', params: {data: {id: value, text: user.text, element: option}}});
-
-        if (!is_new && typeof window.glpi_toast_info === 'function') {
-            window.glpi_toast_info('Demandeur choisi : enregistrez le ticket pour le garder.');
-        }
     }
 
     // ============================================================================================================
