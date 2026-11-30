@@ -1,6 +1,33 @@
 # Journal des changements
 
-## 1.0.0 — 2026-11-06
+## 1.1.0 — 2026-11-30
+
+**Le plugin change de nom : formrequester (« Options du champ Demandeur ») devient Compléments.** Il ajoute aux tickets et
+aux formulaires ce qui leur manque, une fonction par carte, chacune avec son interrupteur.
+
+- **Bouton « Ajouter » un demandeur** (repris du plugin RT) : dans un nouveau ticket, un ticket existant et, nouveau, dans la
+  question *Demandeur* des formulaires (option de la roue dentée).
+  - La personne créée est **choisie toute seule** ; l'entité est obligatoire et contrôlée, racine comprise.
+  - Une adresse déjà connue est proposée plutôt que recréée ; un homonyme aussi, avec *créer quand même un compte*.
+  - Identifiant sans accent ni espace, numéroté s'il est pris.
+  - Mail : lien **« Choisir mon mot de passe »** de GLPI à la place du mot de passe en clair.
+- **Chronomètre** (repris du plugin RT) : même place, mêmes réglages. L'affichage n'est plus recalculé cent fois par seconde,
+  l'erreur PHP sans boutons est corrigée, et il reste visible quand la recherche générale de GLPI est coupée.
+- **Réglages** (Configuration → Générale → Compléments) : chaque fonction s'allume ou se coupe, avec ses endroits d'affichage.
+  Une fonction coupée disparaît partout, garde ses réglages, et sa ligne de droits est grisée.
+- **Droits** par profil : *Ajouter un demandeur* (Créer), *Chronomètre* (Lecture).
+- **Formulaires** : les deux options d'avant (liste par entité, adresses mail) sont inchangées, et peuvent être coupées pour
+  tous les formulaires dans les réglages.
+
+Mise à jour depuis formrequester 1.0.0 : **ne pas le désinstaller** ; copier le dossier `complements`, « Installer » puis
+« Activer », supprimer ensuite le dossier `formrequester`. Options des formulaires, réglages et droits de RT repris. Avec RT :
+passer RT en 1.6.5.
+
+---
+
+Versions publiées sous l'ancien nom, *formrequester* :
+
+## formrequester 1.0.0 — 2026-11-06
 
 Licence (20/11/2026) : GNU GPL v3 ou ultérieure, la même pour tous les plugins ; texte complet dans `LICENSE`.
 

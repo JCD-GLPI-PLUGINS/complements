@@ -1,10 +1,13 @@
 ---
 title: Remplir la question Demandeur
 parent: Guide utilisateur
-nav_order: 1
+nav_order: 3
 ---
 
-# Remplir la question Demandeur
+# Remplir la question Demandeur d'un formulaire
+
+Dans certains formulaires du **Catalogue de services**, la question **Demandeur** se comporte comme le champ Demandeur
+d'un ticket.
 
 ![Le formulaire, avec l'entité choisie](../images/formulaire.png)
 
@@ -21,13 +24,15 @@ remplit.
 Si vous choisissez le demandeur en premier, l'**Entité** se remplit toute seule, avec la règle du ticket : l'entité
 déjà choisie si le demandeur en fait partie, sinon la première de ses entités.
 
+## Le bouton Ajouter
+
+S'il est affiché, il crée le compte de la personne et la choisit : voir [Ajouter un demandeur](demandeur.md).
+
 ## Une adresse mail pour quelqu'un d'absent de GLPI
 
 Si la personne n'a pas de compte GLPI, **tapez son adresse mail** dans *Demandeur* et validez-la. Le ticket aura
 cette adresse comme demandeur par mail : elle recevra les suivis comme un demandeur ordinaire. Une seule adresse
 peut être ajoutée ; le message *Une seule adresse mail peut être ajoutée comme demandeur.* le rappelle.
-
-Cette possibilité n'existe que si l'administrateur l'a ouverte pour ce formulaire.
 
 ## Champ obligatoire
 

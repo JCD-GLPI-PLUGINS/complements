@@ -2,7 +2,7 @@
 
 /**
  * -------------------------------------------------------------------------
- * Options du champ Demandeur (formrequester) — plugin GLPI
+ * Compléments (complements) — plugin GLPI
  * La question « Demandeur » du Catalogue de services se comporte comme le champ Demandeur d'un ticket.
  * -------------------------------------------------------------------------
  * @author    REINERT Joris
@@ -39,23 +39,34 @@ use Glpi\Form\Section;
  * de la destination : GLPI en fait lui-même un demandeur « mail direct ». L'interrupteur « Autoriser les adresses
  * mail » de l'éditeur crée ou supprime cette question et la relie ou la détache.
  */
-class PluginFormrequesterRequester
+class PluginComplementsRequester
 {
-    /** Journal du plugin : files/_log/formrequester.log */
-    public const LOG_FILE = 'formrequester';
+    /** Journal du plugin : files/_log/complements.log */
+    public const LOG_FILE = 'complements';
 
     /** Question Email créée par l'interrupteur de l'éditeur. */
     public const EMAIL_QUESTION_NAME = 'E-mail du demandeur';
-    public const EMAIL_QUESTION_DESCRIPTION = '<p>Ne pas supprimer : question gérée par le plugin « Options du champ '
-        . 'Demandeur ». Elle reçoit l’adresse mail tapée dans la question Demandeur et n’est jamais affichée. Pour la '
-        . 'retirer, décocher « E-mails » dans les types autorisés de la question Demandeur.</p>';
+    public const EMAIL_QUESTION_DESCRIPTION = '<p>Ne pas supprimer : question gérée par le plugin « Compléments ». '
+        . 'Elle reçoit l’adresse mail tapée dans la question Demandeur et n’est jamais affichée. Pour la retirer, '
+        . 'décocher « E-mails » dans les types autorisés de la question Demandeur.</p>';
 
     /**
-     * Choix « Obligatoire » des questions Demandeur qui acceptent les adresses mail. GLPI refuserait un demandeur
-     * saisi seulement par son adresse si sa case « Obligatoire » était cochée : le plugin la garde décochée et
-     * mémorise ici le choix de l'éditeur, qu'il applique lui-même sur la page (« un demandeur ou une adresse »).
+     * Options cochées sur les questions Demandeur (e-mails, liste par entité, bouton « Ajouter ») et, avec les e-mails,
+     * leur choix « Obligatoire ». GLPI refuserait un demandeur saisi seulement par son adresse si sa case
+     * « Obligatoire » était cochée : le plugin la garde décochée et mémorise ici le choix de l'éditeur, qu'il applique
+     * lui-même sur la page (« un demandeur ou une adresse »).
      */
-    public const TABLE = 'glpi_plugin_formrequester_requesters';
+    public const TABLE = 'glpi_plugin_complements_requesters';
+
+    /** Table du plugin sous son ancien nom (formrequester), reprise à l'installation. */
+    public const OLD_TABLE = 'glpi_plugin_formrequester_requesters';
+
+    /** Options d'une question Demandeur : colonne => réglage général qui l'autorise. */
+    private const OPTIONS = [
+        'use_email'  => 'form_email',
+        'use_entity' => 'form_entity',
+        'use_create' => 'requester_form',
+    ];
 
     /** Nombre maximal de lignes que le navigateur peut écrire dans le journal par session (anti-inondation). */
     private const MAX_BROWSER_LOGS = 50;
@@ -91,7 +102,7 @@ class PluginFormrequesterRequester
             ]);
             http_response_code($status);
             echo json_encode([
-                'error' => $status === 500 ? 'Erreur interne, voir files/_log/formrequester.log' : $e->getMessage(),
+                'error' => $status === 500 ? 'Erreur interne, voir files/_log/complements.log' : $e->getMessage(),
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
     }
@@ -179,6 +190,10 @@ class PluginFormrequesterRequester
             'multiple'            => false,
             'requester_mandatory' => false,
             'required'            => false,
+            'custom_list'         => false,
+            'create'              => false,
+            'create_question'     => null,
+            'create_entity'       => null,
             'entity_mode'         => false,
             'entity'              => null,
             'email'               => null,
@@ -197,6 +212,17 @@ class PluginFormrequesterRequester
             $mapping['entity_mode']         = (bool) $options['use_entity'];
             $mapping['entity']              = $entity !== null ? (int) $entity->getID() : null;
             $mapping['email']               = $email !== null ? (int) $email->getID() : null;
+            // Bouton « Ajouter » seul : la liste reste celle de GLPI.
+            $mapping['custom_list']         = $options['use_entity'] || $email !== null;
+            $mapping['create']              = $options['use_create'] && PluginComplementsNewrequester::hasRight();
+            // Entité proposée dans la fenêtre « Ajouter » : celle où ira le ticket (réponse à la question Entité, ou entité
+            // fixée par la destination). GLPI ne garde comme demandeur qu'une personne habilitée dans cette entité.
+            if ($mapping['create']) {
+                $mapping['create_question'] = count($entities) === 1 ? (int) reset($entities)->getID() : null;
+                foreach ($analysis['destinations'] as $destination) {
+                    $mapping['create_entity'] ??= $destination['entities_id'];
+                }
+            }
 
             if ($email !== null) {
                 array_push($warnings, ...self::emailProblems($requester, $email));
@@ -215,15 +241,29 @@ class PluginFormrequesterRequester
     public static function getRendererCss(Form $form): string
     {
         $mapping = self::getMapping($form);
-        if ($mapping['email'] === null) {
-            return "/* formrequester : rien à masquer */\n";
+        $hidden  = $mapping['email'] !== null ? [$mapping['email']] : [];
+
+        // Adresses mail coupées dans les réglages : la question reste là pour plus tard, vide et toujours masquée.
+        if (!PluginComplementsConfig::isOn('form_email')) {
+            $analysis = self::analyse($form);
+            foreach ($analysis['questions'] as $question) {
+                $row = self::getRow((int) $question->getID());
+                if ($row !== null && $row['use_email']) {
+                    array_push($hidden, ...array_keys(self::linkedEmails($analysis, $question)));
+                }
+            }
+        }
+        if ($hidden === []) {
+            return "/* complements : rien à masquer */\n";
         }
 
-        return sprintf(
-            "/* formrequester : question E-mail gérée par la case « E-mails » */\n"
-            . "[data-glpi-form-renderer-id=\"%d\"][data-glpi-form-renderer-question] { display: none !important; }\n",
-            $mapping['email']
+        $selectors = array_map(
+            static fn(int $id): string => "[data-glpi-form-renderer-id=\"$id\"][data-glpi-form-renderer-question]",
+            array_values(array_unique(array_map('intval', $hidden)))
         );
+
+        return "/* complements : question E-mail gérée par la case « E-mails » */\n"
+            . implode(",\n", $selectors) . " { display: none !important; }\n";
     }
 
     /**
@@ -368,7 +408,7 @@ class PluginFormrequesterRequester
      * État de chaque question Demandeur enregistrée, pour l'interrupteur de l'éditeur ; et, pour l'option « Liste par
      * entité », la question Entité qu'elle suivrait (entity_question).
      *
-     * @return array{questions: array<string, mixed>, email_uuids: array<int, string>, entity_question: array{usable: bool, reason: string}}
+     * @return array{questions: array<string, mixed>, email_uuids: array<int, string>, entity_question: array{usable: bool, reason: string}, features: array<string, bool>}
      */
     public static function getEditorStatus(Form $form): array
     {
@@ -392,16 +432,19 @@ class PluginFormrequesterRequester
             $problems = $email !== null ? self::emailProblems($question, $email, true) : [];
             if ($email !== null && !self::hasTable()) {
                 // Plugin mis à jour sans réinstallation : « Obligatoire » ne peut pas être mémorisé.
-                $problems[] = 'Plugin à réinstaller : Configuration → Plugins → Désinstaller, puis Installer et Activer. '
-                    . 'Sans cela, votre choix « Obligatoire » ne peut pas être enregistré.';
-                self::logWarningsOnce($form, ['table ' . self::TABLE . ' absente : désinstaller puis réinstaller le plugin']);
+                $problems[] = 'Plugin à mettre à jour : Configuration → Plugins → Mettre à jour. Sans cela, votre choix '
+                    . '« Obligatoire » ne peut pas être enregistré.';
+                self::logWarningsOnce($form, ['table ' . self::TABLE . ' absente ou ancienne : mettre le plugin à jour']);
             }
             if (count($emails) > 1) {
                 $problems[] = 'Plusieurs questions E-mail sont reliées aux demandeurs : supprimez celles en trop, une '
                     . 'seule suffit.';
             }
 
-            foreach ($emails as $linked) {
+            // Adresses mail coupées dans les réglages : la question E-mail garde son étiquette « Ne pas supprimer ».
+            $row = self::getRow((int) $question->getID());
+            $kept = $row !== null && $row['use_email'] ? self::linkedEmails($analysis, $question) : [];
+            foreach ($emails + $kept as $linked) {
                 $email_uuids[] = (string) $linked->fields['uuid'];
             }
 
@@ -409,6 +452,7 @@ class PluginFormrequesterRequester
             $questions[(string) $question->fields['uuid']] = [
                 'id'                  => (int) $question->getID(),
                 'entity_mode'         => (bool) ($options['use_entity'] ?? false),
+                'create'              => (bool) ($options['use_create'] ?? false),
                 'installed'           => self::hasTable(),
                 'requester_mandatory' => (bool) $question->fields['is_mandatory'],
                 // Case « Obligatoire » à afficher : le choix mémorisé par le plugin quand les adresses sont autorisées.
@@ -428,6 +472,11 @@ class PluginFormrequesterRequester
             'questions'       => $questions,
             'email_uuids'     => array_values(array_unique($email_uuids)),
             'entity_question' => $entity,
+            'features'        => [
+                'email'  => self::isAllowed('use_email'),
+                'entity' => self::isAllowed('use_entity'),
+                'create' => self::isAllowed('use_create'),
+            ],
         ];
     }
 
@@ -476,7 +525,7 @@ class PluginFormrequesterRequester
             throw new RuntimeException('La case « E-mails » n\'est pas cochée sur cette question.', 409);
         }
 
-        self::saveOptions((int) $requester->getID(), $options['use_entity'], true, $mandatory);
+        self::saveOptions((int) $requester->getID(), ['is_mandatory' => $mandatory]);
         if ($requester->fields['is_mandatory']) {
             self::updateQuestion($requester, ['is_mandatory' => 0]);
         }
@@ -497,24 +546,37 @@ class PluginFormrequesterRequester
     public static function setEntityMode(Form $form, string $requester_uuid, bool $enabled): void
     {
         $requester = self::findRequesterByUuid($form, $requester_uuid);
+        self::checkAllowed('use_entity');
         if ($enabled) {
             $entity = self::entityQuestionState(self::analyse($form));
             if (!$entity['usable']) {
                 throw new RuntimeException($entity['reason'], 409);
             }
         }
-        $options = self::getOptions((int) $requester->getID());
-        self::saveOptions(
-            (int) $requester->getID(),
-            $enabled,
-            $options['use_email'] ?? false,
-            $options['is_mandatory'] ?? false
-        );
+        self::saveOptions((int) $requester->getID(), ['use_entity' => $enabled]);
 
         self::log('info', sprintf(
             'formulaire %d : liste par entité %s sur la question Demandeur %d',
             $form->getID(),
             $enabled ? 'activée' : 'désactivée',
+            $requester->getID()
+        ));
+    }
+
+    /**
+     * Option « Bouton « Ajouter » un demandeur » : le bouton de création d'une personne, à côté de la question. Simple
+     * réglage du plugin ; sur la page, il n'est montré qu'aux profils qui ont le droit « Ajouter un demandeur ».
+     */
+    public static function setCreateButton(Form $form, string $requester_uuid, bool $enabled): void
+    {
+        $requester = self::findRequesterByUuid($form, $requester_uuid);
+        self::checkAllowed('use_create');
+        self::saveOptions((int) $requester->getID(), ['use_create' => $enabled]);
+
+        self::log('info', sprintf(
+            'formulaire %d : bouton « Ajouter » %s sur la question Demandeur %d',
+            $form->getID(),
+            $enabled ? 'activé' : 'désactivé',
             $requester->getID()
         ));
     }
@@ -529,6 +591,7 @@ class PluginFormrequesterRequester
         global $DB;
 
         $requester = self::findRequesterByUuid($form, $requester_uuid);
+        self::checkAllowed('use_email');
         $analysis  = self::analyse($form);
         $emails    = self::linkedEmails($analysis, $requester);
         $email     = $emails === [] ? null : reset($emails);
@@ -591,6 +654,7 @@ class PluginFormrequesterRequester
         global $DB;
 
         $requester = self::findRequesterByUuid($form, $requester_uuid);
+        self::checkAllowed('use_email');
         $analysis  = self::analyse($form);
         $mandatory = self::intendedMandatory($requester);
         $emails    = self::activeEmails($analysis, $requester);
@@ -636,6 +700,116 @@ class PluginFormrequesterRequester
             implode(', ', array_keys($emails)) ?: 'aucune',
             $mandatory ? 'oui' : 'non'
         ));
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Réglages généraux (Configuration → Générale → Compléments)
+    // ------------------------------------------------------------------------------------------------------------
+
+    /** Option autorisée par les réglages généraux ? */
+    private static function isAllowed(string $option): bool
+    {
+        return $option === 'use_create'
+            ? PluginComplementsConfig::isShown('requester', 'form')
+            : PluginComplementsConfig::isOn(self::OPTIONS[$option]);
+    }
+
+    private static function checkAllowed(string $option): void
+    {
+        if (!self::isAllowed($option)) {
+            throw new RuntimeException(
+                'Option désactivée dans les réglages (Configuration → Générale → Compléments).',
+                409
+            );
+        }
+    }
+
+    /**
+     * Nombre de formulaires qui utilisent chaque option (page de réglages).
+     *
+     * @return array{email: int, entity: int, create: int}
+     */
+    public static function countOptions(): array
+    {
+        global $DB;
+
+        $forms = ['email' => [], 'entity' => [], 'create' => []];
+        if (self::hasTable()) {
+            foreach (
+                $DB->request([
+                    'SELECT'     => [self::TABLE . '.*', Section::getTable() . '.forms_forms_id'],
+                    'FROM'       => self::TABLE,
+                    'INNER JOIN' => [
+                        Question::getTable() => [
+                            'ON' => [Question::getTable() => 'id', self::TABLE => 'forms_questions_id'],
+                        ],
+                        Section::getTable()  => [
+                            'ON' => [Section::getTable() => 'id', Question::getTable() => 'forms_sections_id'],
+                        ],
+                    ],
+                ]) as $row
+            ) {
+                foreach (array_keys($forms) as $option) {
+                    if ($row['use_' . $option]) {
+                        $forms[$option][(int) $row['forms_forms_id']] = true;
+                    }
+                }
+            }
+        }
+
+        return array_map('count', $forms);
+    }
+
+    /**
+     * « Adresses mail » coupé dans les réglages : les questions Demandeur concernées retrouvent dans GLPI leur
+     * « Obligatoire ». Leur option reste notée, pour le jour où le réglage est rallumé.
+     */
+    public static function suspendEmails(): void
+    {
+        foreach (self::emailRows() as $row) {
+            $question = Question::getById((int) $row['forms_questions_id']);
+            if ($question instanceof Question && (bool) $question->fields['is_mandatory'] !== (bool) $row['is_mandatory']) {
+                self::updateQuestion($question, ['is_mandatory' => (int) $row['is_mandatory']]);
+            }
+        }
+        self::log('info', 'adresses mail coupées dans les réglages');
+    }
+
+    /**
+     * « Adresses mail » rallumé : le plugin reprend « Obligatoire » à son compte (choix fait entre-temps compris) et les
+     * questions E-mail redeviennent facultatives.
+     */
+    public static function resumeEmails(): void
+    {
+        foreach (self::emailRows() as $row) {
+            $question = Question::getById((int) $row['forms_questions_id']);
+            if (!$question instanceof Question) {
+                continue;
+            }
+            $mandatory = (bool) $question->fields['is_mandatory'];
+            self::saveOptions((int) $question->getID(), ['is_mandatory' => $mandatory]);
+            if ($mandatory) {
+                self::updateQuestion($question, ['is_mandatory' => 0]);
+            }
+            foreach (self::linkedEmails(self::analyse($question->getForm()), $question) as $email) {
+                if ($email->fields['is_mandatory']) {
+                    self::updateQuestion($email, ['is_mandatory' => 0]);
+                }
+            }
+        }
+        self::log('info', 'adresses mail rallumées dans les réglages');
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private static function emailRows(): array
+    {
+        global $DB;
+
+        return self::hasTable()
+            ? iterator_to_array($DB->request(['FROM' => self::TABLE, 'WHERE' => ['use_email' => 1]]), false)
+            : [];
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -723,19 +897,42 @@ class PluginFormrequesterRequester
     {
         global $DB;
 
-        if (!$DB->tableExists(self::TABLE)) {
+        // Adresses mail déjà coupées dans les réglages : « Obligatoire » est déjà celui de GLPI.
+        if (!$DB->tableExists(self::TABLE) || !PluginComplementsConfig::isOn('form_email')) {
             return;
         }
-        // Ancienne table (sans colonnes d'options) : chacune de ses lignes venait de la case « E-mails ».
-        $query = ['FROM' => self::TABLE];
-        if ($DB->fieldExists(self::TABLE, 'use_email')) {
-            $query['WHERE'] = ['use_email' => 1];
-        }
-        foreach ($DB->request($query) as $row) {
+        foreach ($DB->request(['FROM' => self::TABLE, 'WHERE' => ['use_email' => 1]]) as $row) {
             $question = Question::getById((int) $row['forms_questions_id']);
             if ($question instanceof Question && (bool) $question->fields['is_mandatory'] !== (bool) $row['is_mandatory']) {
                 self::updateQuestion($question, ['is_mandatory' => (int) $row['is_mandatory']]);
             }
+        }
+    }
+
+    /**
+     * Questions E-mail créées sous l'ancien nom du plugin : leur description cite le nouveau (réglage, jamais affiché aux
+     * utilisateurs).
+     */
+    public static function renameInDescriptions(): void
+    {
+        global $DB;
+
+        foreach (
+            $DB->request([
+                'SELECT' => ['id'],
+                'FROM'   => Question::getTable(),
+                'WHERE'  => [
+                    'type'        => QuestionTypeEmail::class,
+                    'name'        => self::EMAIL_QUESTION_NAME,
+                    'description' => ['LIKE', '%Options du champ Demandeur%'],
+                ],
+            ]) as $row
+        ) {
+            $DB->update(
+                Question::getTable(),
+                ['description' => self::EMAIL_QUESTION_DESCRIPTION],
+                ['id' => (int) $row['id']]
+            );
         }
     }
 
@@ -817,17 +1014,15 @@ class PluginFormrequesterRequester
     {
         global $DB;
 
-        return $DB->tableExists(self::TABLE)
-            && $DB->fieldExists(self::TABLE, 'use_entity')
-            && $DB->fieldExists(self::TABLE, 'use_email');
+        return $DB->tableExists(self::TABLE) && $DB->fieldExists(self::TABLE, 'use_create');
     }
 
     /**
-     * Options de la question Demandeur, ou null : aucune option cochée, le plugin ne touche pas à cette question.
+     * Ligne de la question dans la table du plugin, telle qu'enregistrée (réglages généraux ignorés).
      *
-     * @return array{use_entity: bool, use_email: bool, is_mandatory: bool}|null
+     * @return array{use_email: bool, use_entity: bool, use_create: bool, is_mandatory: bool}|null
      */
-    private static function getOptions(int $question_id): ?array
+    private static function getRow(int $question_id): ?array
     {
         global $DB;
 
@@ -835,59 +1030,77 @@ class PluginFormrequesterRequester
             return null;
         }
         $row = $DB->request([
-            'SELECT' => ['use_entity', 'use_email', 'is_mandatory'],
-            'FROM'   => self::TABLE,
-            'WHERE'  => ['forms_questions_id' => $question_id],
-            'LIMIT'  => 1,
+            'FROM'  => self::TABLE,
+            'WHERE' => ['forms_questions_id' => $question_id],
+            'LIMIT' => 1,
         ])->current();
-        if (!is_array($row) || (!$row['use_entity'] && !$row['use_email'])) {
+        if (!is_array($row)) {
             return null;
         }
 
         return [
-            'use_entity'   => (bool) $row['use_entity'],
             'use_email'    => (bool) $row['use_email'],
+            'use_entity'   => (bool) $row['use_entity'],
+            'use_create'   => (bool) $row['use_create'],
             'is_mandatory' => (bool) $row['is_mandatory'],
         ];
     }
 
-    /** Enregistre les options ; aucune option cochée : la ligne est supprimée. */
-    private static function saveOptions(int $question_id, bool $use_entity, bool $use_email, bool $is_mandatory): void
+    /**
+     * Options en service sur la question Demandeur : cochées sur la question ET autorisées par les réglages généraux. null :
+     * aucune, le plugin ne touche pas à cette question.
+     *
+     * @return array{use_email: bool, use_entity: bool, use_create: bool, is_mandatory: bool}|null
+     */
+    private static function getOptions(int $question_id): ?array
+    {
+        $options = self::getRow($question_id);
+        if ($options === null) {
+            return null;
+        }
+        $active = false;
+        foreach (array_keys(self::OPTIONS) as $option) {
+            $options[$option] = $options[$option] && self::isAllowed($option);
+            $active = $active || $options[$option];
+        }
+
+        return $active ? $options : null;
+    }
+
+    /**
+     * Enregistre ces options (les autres sont gardées telles quelles) ; plus aucune option : la ligne est supprimée.
+     *
+     * @param array<string, bool> $changes
+     */
+    private static function saveOptions(int $question_id, array $changes): void
     {
         global $DB;
 
         if (!self::hasTable()) {
             throw new RuntimeException(
-                'Plugin à réinstaller (Configuration → Plugins → Désinstaller, puis Installer et Activer) : sa table '
-                . 'est absente ou ancienne.',
+                'Plugin à réinstaller (Configuration → Plugins → Mettre à jour) : sa table est absente ou ancienne.',
                 409
             );
         }
-        if (!$use_entity && !$use_email) {
+        $row    = self::getRow($question_id);
+        $values = array_map('intval', array_merge(
+            $row ?? ['use_email' => false, 'use_entity' => false, 'use_create' => false, 'is_mandatory' => false],
+            $changes
+        ));
+        if (array_sum(array_intersect_key($values, self::OPTIONS)) === 0) {
             $DB->delete(self::TABLE, ['forms_questions_id' => $question_id]);
             return;
         }
 
-        $values = [
-            'use_entity'   => (int) $use_entity,
-            'use_email'    => (int) $use_email,
-            'is_mandatory' => (int) $is_mandatory,
-            'date_mod'     => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
-        ];
-        $exists = count($DB->request([
-            'SELECT' => ['id'],
-            'FROM'   => self::TABLE,
-            'WHERE'  => ['forms_questions_id' => $question_id],
-            'LIMIT'  => 1,
-        ])) > 0;
-        if ($exists) {
+        $values['date_mod'] = $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s');
+        if ($row !== null) {
             $DB->update(self::TABLE, $values, ['forms_questions_id' => $question_id]);
         } else {
             $DB->insert(self::TABLE, ['forms_questions_id' => $question_id] + $values);
         }
     }
 
-    /** Choix « Obligatoire » mémorisé par l'option e-mails, ou null si l'option e-mails n'est pas cochée. */
+    /** Choix « Obligatoire » mémorisé par l'option e-mails, ou null si l'option e-mails n'est pas en service. */
     private static function getStoredMandatory(int $question_id): ?bool
     {
         $options = self::getOptions($question_id);
@@ -895,20 +1108,16 @@ class PluginFormrequesterRequester
         return $options !== null && $options['use_email'] ? $options['is_mandatory'] : null;
     }
 
-    /** Option e-mails cochée avec ce choix « Obligatoire » (l'option liste par entité est conservée). */
+    /** Option e-mails cochée avec ce choix « Obligatoire » (les autres options sont conservées). */
     private static function storeMandatory(int $question_id, bool $mandatory): void
     {
-        $options = self::getOptions($question_id);
-        self::saveOptions($question_id, $options['use_entity'] ?? false, true, $mandatory);
+        self::saveOptions($question_id, ['use_email' => true, 'is_mandatory' => $mandatory]);
     }
 
-    /** Option e-mails décochée (l'option liste par entité est conservée). */
+    /** Option e-mails décochée (les autres options sont conservées). */
     private static function forgetMandatory(int $question_id): void
     {
-        $options = self::getOptions($question_id);
-        if ($options !== null) {
-            self::saveOptions($question_id, $options['use_entity'], false, false);
-        }
+        self::saveOptions($question_id, ['use_email' => false, 'is_mandatory' => false]);
     }
 
     /**
@@ -936,11 +1145,11 @@ class PluginFormrequesterRequester
      */
     public static function logFromBrowser(string $level, string $message, string $context, string $page): void
     {
-        $count = (int) ($_SESSION['plugin_formrequester_browser_logs'] ?? 0);
+        $count = (int) ($_SESSION['plugin_complements_browser_logs'] ?? 0);
         if ($count >= self::MAX_BROWSER_LOGS) {
             return;
         }
-        $_SESSION['plugin_formrequester_browser_logs'] = $count + 1;
+        $_SESSION['plugin_complements_browser_logs'] = $count + 1;
 
         $level = in_array($level, ['error', 'warning', 'info'], true) ? $level : 'error';
         self::log($level, 'navigateur : ' . mb_substr($message, 0, 2000), [
@@ -950,7 +1159,7 @@ class PluginFormrequesterRequester
     }
 
     /**
-     * Écrit une ligne dans files/_log/formrequester.log (date et utilisateur ajoutés par GLPI), même si la
+     * Écrit une ligne dans files/_log/complements.log (date et utilisateur ajoutés par GLPI), même si la
      * journalisation générale de GLPI est désactivée.
      *
      * @param array<string, mixed> $context
@@ -981,11 +1190,12 @@ class PluginFormrequesterRequester
 
     /**
      * Lecture de la configuration native du formulaire : ses questions et, pour chaque destination ticket,
-     * changement ou problème, les questions Demandeur, Email (demandeurs) et Entité qu'elle utilise.
+     * changement ou problème, les questions Demandeur, Email (demandeurs) et Entité qu'elle utilise, ou l'entité du
+     * ticket quand elle est déjà connue (entities_id).
      *
      * @return array{
      *     questions: array<int, Question>,
-     *     destinations: array<int, array{item: FormDestination, requesters: array<int, Question>, emails: array<int, Question>, entities: array<int, Question>}>,
+     *     destinations: array<int, array{item: FormDestination, requesters: array<int, Question>, emails: array<int, Question>, entities: array<int, Question>, entities_id: int|null}>,
      *     warnings: array<int, string>
      * }
      */
@@ -1003,7 +1213,7 @@ class PluginFormrequesterRequester
                 continue;
             }
 
-            $entry = ['item' => $destination, 'requesters' => [], 'emails' => [], 'entities' => []];
+            $entry = ['item' => $destination, 'requesters' => [], 'emails' => [], 'entities' => [], 'entities_id' => null];
             try {
                 $config = $destination->getConfig();
 
@@ -1043,6 +1253,12 @@ class PluginFormrequesterRequester
                                 $entry['entities'][$question_id] = $question;
                             }
                         }
+                    } elseif ($strategy === EntityFieldStrategy::SPECIFIC_VALUE) {
+                        $entry['entities_id'] = $entity_config->getSpecificEntityId();
+                    } elseif ($strategy === EntityFieldStrategy::FROM_FORM) {
+                        $entry['entities_id'] = (int) $form->fields['entities_id'];
+                    } elseif ($strategy === EntityFieldStrategy::FORM_FILLER) {
+                        $entry['entities_id'] = (int) Session::getActiveEntity();
                     }
                 }
             } catch (Throwable $e) {
@@ -1335,7 +1551,7 @@ class PluginFormrequesterRequester
         if ($warnings === []) {
             return;
         }
-        $key = 'plugin_formrequester_warned_' . (int) $form->getID() . '_' . md5(implode('|', $warnings));
+        $key = 'plugin_complements_warned_' . (int) $form->getID() . '_' . md5(implode('|', $warnings));
         if (!empty($_SESSION[$key])) {
             return;
         }

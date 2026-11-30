@@ -4,46 +4,45 @@ nav_order: 1
 permalink: /
 ---
 
-# Options du champ Demandeur (Catalogue de services)
+# Compléments
 
-*formrequester* est un plugin pour GLPI qui fait se comporter la question **Demandeur** des formulaires du
-**Catalogue de services** comme le champ Demandeur du formulaire de ticket :
+*Compléments* est un plugin pour GLPI qui ajoute aux **tickets** et aux **formulaires** ce qui leur manque :
 
-- la liste ne propose que les **personnes de l'entité** choisie dans la question *Entité* ;
-- **choisir un demandeur sélectionne son entité** ;
-- une **adresse mail** est acceptée pour quelqu'un qui n'existe pas dans GLPI : elle devient un demandeur par mail
-  dans le ticket.
+- un bouton **Ajouter** à côté de *Demandeur*, pour créer le compte d'une personne sans quitter la page ;
+- un **chronomètre** en haut du ticket ;
+- dans la question *Demandeur* des formulaires : les **adresses mail** de personnes absentes de GLPI, et la **liste par
+  entité**, comme dans un ticket.
 
-Le plugin ne remplace rien : les réponses envoyées sont celles des questions de GLPI, et c'est GLPI qui crée le
-ticket. Tout se règle question par question ; **sans option cochée, il ne fait rien**.
+Chaque fonction s'allume ou se coupe d'un interrupteur (**Configuration → Générale → Compléments**). Une fonction coupée
+disparaît partout et garde ses réglages.
 
-![Un formulaire du Catalogue de services, entité choisie](images/formulaire.png)
+![Les réglages du plugin](images/reglages.png)
 
 ## Par où commencer ?
 
 | Vous êtes… | Lisez | Ce que vous y trouverez |
 |---|---|---|
-| **Utilisateur** : vous remplissez un formulaire | [Guide utilisateur](utilisateur/index.md) | Choisir un demandeur, taper une adresse mail |
-| **Administrateur** : vous construisez les formulaires | [Guide administrateur](administrateur/index.md) | Installation, réglage d'un formulaire, les deux options, dépannage |
+| **Utilisateur** : vous traitez des tickets ou remplissez un formulaire | [Guide utilisateur](utilisateur/index.md) | Ajouter un demandeur, chronomètre, question Demandeur |
+| **Administrateur** | [Guide administrateur](administrateur/index.md) | Installation, réglages, droits, formulaires, dépannage |
 | **Développeur** : vous reprenez le code | [Documentation développeur](developpeur/index.md) | Architecture, appels AJAX, données, tests |
 
-## Le principe, en une image
+## D'où viennent ces fonctions
 
 ```mermaid
 flowchart LR
-    A["Question Entité"] -->|"liste limitée"| B["Question Demandeur"]
-    B -->|"demandeur choisi :<br/>son entité"| A
-    B -->|"adresse mail tapée"| C["Question E-mail cachée<br/>(reliée aux demandeurs)"]
-    B --> D["Ticket créé par GLPI"]
-    C --> D
+    A["formrequester 1.0.0<br/>(options de la question Demandeur)"] --> C["Compléments 1.1.0"]
+    B["RT 1.6.4<br/>(bouton « + Ajouter », chronomètre)"] --> C
+    B --> D["RT 1.6.5<br/>(temps de trajet seulement)"]
 ```
+
+Les réglages, les droits et les options des formulaires sont repris à l'installation.
 
 ## Versions
 
 | GLPI | Version du plugin | Branche |
 |---|---|---|
-| GLPI 11.0.x | 1.0.0 (bêta) | `GLPI_11` |
-| GLPI 12.0.x | 1.0.0 (bêta) | `GLPI_12` |
+| GLPI 11.0.x | 1.1.0 | `GLPI_11` |
+| GLPI 12.0.x | 1.1.0 | `GLPI_12` |
 
-Le plugin est en **bêta** : les releases sont des préversions. Les écrans sont les mêmes dans les deux versions. Les
-captures viennent d'une instance de test : **toutes les données sont fictives**.
+Les écrans sont les mêmes dans les deux versions. Les captures viennent d'une instance de test : **toutes les données
+sont fictives**.

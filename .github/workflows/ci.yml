@@ -119,11 +119,15 @@ jobs:
           fi
           echo "Mise à jour depuis $prev"
           echo "PREVIOUS=$prev" >> "$GITHUB_ENV"
-          mkdir -p "glpi/plugins/$PLUGIN"
-          git -C plugin archive "$prev" | tar -x -C "glpi/plugins/$PLUGIN"
-          php glpi/bin/console plugin:install "$PLUGIN" --username=glpi --no-interaction
-          php glpi/bin/console plugin:activate "$PLUGIN" --no-interaction
-          rm -rf "glpi/plugins/$PLUGIN"
+          # Clé du plugin dans cette version : formrequester avant la 1.1.0 (ancien nom, repris par « oldname »).
+          git -C plugin show "$prev:setup.php" > prev_setup.php
+          key=$(grep -oP 'function plugin_version_\K\w+' prev_setup.php)
+          mkdir -p "glpi/plugins/$key"
+          git -C plugin archive "$prev" | tar -x -C "glpi/plugins/$key"
+          php glpi/bin/console plugin:install "$key" --username=glpi --no-interaction
+          php glpi/bin/console plugin:activate "$key" --no-interaction
+          [ "$key" = "$PLUGIN" ] && rm -rf "glpi/plugins/$PLUGIN"
+          true
 
       - name: Installer et activer le plugin
         run: |
