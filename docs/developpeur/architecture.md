@@ -84,4 +84,7 @@ destination : sans le plugin, elle redevient visible.
   question, relire le formulaire (`Form::getById`) avant d'en déduire quoi que ce soit.
 - Le crochet `post_item_form` d'un ticket est rendu **avant** la section *Acteurs* : le script attend que la page soit prête.
 - L'entité racine et le choix vide d'une liste d'entités valent tous deux 0 : la fenêtre propose `-1` pour « pas choisie ».
+- Deux fenêtres de GLPI (`glpi_ajax_dialog`, `glpi_html_dialog`) qui se croisent (double-clic, clic pendant l'attente) laissent le fond de la première fenêtre
+  par-dessus la page, qui ne répond plus : `newRequester()` n'ouvre qu'une fenêtre à la fois et retire un fond resté seul.
+- Les fonctions `glpi_toast_*` sont des constantes globales : les appeler par leur nom, jamais par `window`.
 - `.input-group-text` de GLPI impose ses couleurs : celles du chronomètre sont posées en `important`.

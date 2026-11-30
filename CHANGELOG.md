@@ -11,6 +11,8 @@ aux formulaires ce qui leur manque, une fonction par carte, chacune avec son int
   - Une adresse déjà connue est proposée plutôt que recréée ; un homonyme aussi, avec *créer quand même un compte*.
   - Identifiant sans accent ni espace, numéroté s'il est pris.
   - Mail : lien **« Choisir mon mot de passe »** de GLPI à la place du mot de passe en clair.
+  - Double-clic, clics répétés ou serveur lent : une seule fenêtre s'ouvre, et le bouton montre qu'il travaille. Un message
+    confirme l'ajout et rappelle d'enregistrer le ticket.
 - **Chronomètre** (repris du plugin RT) : même place, mêmes réglages. L'affichage n'est plus recalculé cent fois par seconde,
   l'erreur PHP sans boutons est corrigée, et il reste visible quand la recherche générale de GLPI est coupée.
 - **Réglages** (Configuration → Générale → Compléments) : chaque fonction s'allume ou se coupe, avec ses endroits d'affichage.

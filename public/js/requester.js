@@ -4,8 +4,8 @@
  * -------------------------------------------------------------------------
  * Fenêtre « Ajouter un demandeur », commune aux tickets (tickets.js) et aux formulaires (forms.js).
  *
- * GlpiComplements.newRequester({entity, onSelect}) : ouvre la fenêtre ; onSelect reçoit la personne créée ou choisie
- * parmi celles qui existent déjà ({id, text, title, email, entity}).
+ * GlpiComplements.newRequester({entity, onSelect, notice}) : ouvre la fenêtre ; onSelect reçoit la personne créée ou
+ * choisie parmi celles qui existent déjà ({id, text, title, email, entity}) ; notice complète le message affiché.
  */
 (function () {
     'use strict';
@@ -17,14 +17,18 @@
         return `${CFG_GLPI.root_doc}/plugins/complements/ajax/${script}`;
     }
 
+    /** Message de GLPI, en bas de l'écran. Ses fonctions sont des constantes globales : pas des propriétés de window. */
     function toast(kind, message) {
-        const show = window[`glpi_toast_${kind}`];
-        if (typeof show === 'function') {
-            // Les messages de GLPI sont du HTML : le texte est échappé ici.
-            const div = document.createElement('div');
-            div.textContent = message;
-            show(div.innerHTML);
-        }
+        const shows = {
+            success: typeof glpi_toast_success === 'function' ? glpi_toast_success : null,
+            info: typeof glpi_toast_info === 'function' ? glpi_toast_info : null,
+            warning: typeof glpi_toast_warning === 'function' ? glpi_toast_warning : null,
+            error: typeof glpi_toast_error === 'function' ? glpi_toast_error : null,
+        };
+        // Les messages de GLPI sont du HTML : le texte est échappé ici.
+        const div = document.createElement('div');
+        div.textContent = message;
+        shows[kind]?.(div.innerHTML, undefined, {delay: 6000});
     }
 
     function icon(name, extra = '') {
@@ -32,6 +36,41 @@
         node.className = `ti ${name} ${extra}`.trim();
         node.setAttribute('aria-hidden', 'true');
         return node;
+    }
+
+    // Ouverture en cours (réponse du serveur attendue), et moment de la dernière ouverture.
+    let loading = false;
+    let opened_at = 0;
+
+    /** Boutons « Ajouter » occupés le temps que la fenêtre arrive : un clic de plus n'a pas d'effet. */
+    function setLoading(value) {
+        loading = value;
+        document.querySelectorAll('[data-complements-add]').forEach((button) => {
+            button.setAttribute('aria-busy', value ? 'true' : 'false');
+            const node = button.querySelector('i');
+            if (node) {
+                node.className = value ? 'spinner-border spinner-border-sm me-1' : 'ti ti-plus me-1';
+            }
+        });
+    }
+
+    /**
+     * Fenêtre déjà là ? Affichée, ou en train d'apparaître : on la garde. Restée dans la page sans être affichée (ouverture
+     * interrompue par une autre fenêtre) : elle est retirée, avec le fond qu'elle aurait laissé par-dessus la page.
+     */
+    function isAlreadyOpen() {
+        const dialog = document.getElementById(DIALOG_ID);
+        if (dialog && (dialog.classList.contains('show') || Date.now() - opened_at < 1500)) {
+            return true;
+        }
+        if (dialog) {
+            window.bootstrap?.Modal?.getInstance(dialog)?.dispose();
+            dialog.remove();
+        }
+        if (!document.querySelector('.modal.show')) {
+            document.querySelectorAll('.modal-backdrop').forEach((node) => node.remove());
+        }
+        return false;
     }
 
     /** Bouton « Ajouter » à poser à côté d'un champ Demandeur. */
@@ -50,24 +89,34 @@
         return button;
     };
 
-    api.newRequester = function ({entity = -1, onSelect}) {
-        glpi_ajax_dialog({
-            id: DIALOG_ID,
-            title: 'Ajouter un demandeur',
-            url: ajaxUrl('newrequester.php'),
-            method: 'get',
-            params: {entity: entity},
-            dialogclass: 'modal-lg',
-            // Sans cela, la recherche de la liste des entités ne reçoit pas le clavier.
-            bs_focus: false,
-            show: () => bind(document.getElementById(DIALOG_ID), onSelect),
-            fail: (xhr) => toast('error', xhr.status === 403
+    api.newRequester = function ({entity = -1, onSelect, notice = ''}) {
+        // Double-clic, ou clic pendant l'ouverture : deux fenêtres qui se croisent laissent le fond de la première par-dessus
+        // la page, qui ne répond plus.
+        if (loading || isAlreadyOpen()) {
+            return;
+        }
+        setLoading(true);
+        $.ajax({url: ajaxUrl('newrequester.php'), type: 'GET', dataType: 'html', data: {entity: entity}, timeout: 60000})
+            // En premier : le bouton est libéré quoi qu'il arrive ensuite.
+            .always(() => setLoading(false))
+            .done((html) => {
+                opened_at = Date.now();
+                glpi_html_dialog({
+                    id: DIALOG_ID,
+                    title: 'Ajouter un demandeur',
+                    body: html,
+                    dialogclass: 'modal-lg',
+                    // Sans cela, la recherche de la liste des entités ne reçoit pas le clavier.
+                    bs_focus: false,
+                    show: () => bind(document.getElementById(DIALOG_ID), onSelect, notice),
+                });
+            })
+            .fail((xhr) => toast('error', xhr.status === 403
                 ? 'Vous n\'avez pas le droit d\'ajouter un demandeur.'
-                : 'La fenêtre n\'a pas pu s\'ouvrir.'),
-        });
+                : 'La fenêtre n\'a pas pu s\'ouvrir.'));
     };
 
-    function bind(dialog, onSelect) {
+    function bind(dialog, onSelect, notice) {
         const form = dialog?.querySelector('form');
         if (!form || form.dataset.complementsBound) {
             return;
@@ -87,7 +136,13 @@
             match_box.replaceChildren();
             match_box.classList.add('d-none');
         };
+        let chosen = false;
         const choose = (user) => {
+            // Double-clic sur une personne proposée : choisie une seule fois.
+            if (chosen) {
+                return;
+            }
+            chosen = true;
             window.bootstrap?.Modal?.getInstance(dialog)?.hide();
             onSelect(user);
         };
@@ -106,7 +161,12 @@
                 button.className = 'btn btn-sm btn-outline-secondary text-start';
                 const details = [user.email, user.entity].filter((text) => text).join(' · ');
                 button.append(icon('ti-user-check', 'me-1'), document.createTextNode(`Choisir ${user.text}${details ? ` (${details})` : ''}`));
-                button.addEventListener('click', () => choose(user));
+                button.addEventListener('click', () => {
+                    if (!chosen) {
+                        toast('info', `${user.text} est choisi comme demandeur. ${notice}`.trim());
+                    }
+                    choose(user);
+                });
                 list.append(button);
             }
             if (response.can_create) {
@@ -150,7 +210,7 @@
                     if (response?.status === 'exists') {
                         showMatches(response);
                     } else if (response?.status === 'created') {
-                        toast('success', response.message);
+                        toast('success', `${response.message} ${notice}`.trim());
                         if (response.warning) {
                             toast('warning', response.warning);
                         }

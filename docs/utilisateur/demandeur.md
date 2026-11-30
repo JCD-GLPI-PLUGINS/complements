@@ -24,7 +24,7 @@ formulaires.
 | **Téléphone** | Facultatif. |
 | **Envoyer un mail avec le lien « Choisir mon mot de passe »** | Coché, GLPI envoie à la personne un lien pour choisir elle-même son mot de passe. Décoché, son compte existe et elle peut être demandeur ; elle pourra se connecter plus tard par *Mot de passe oublié*. |
 
-Après **Ajouter**, la personne est choisie dans *Demandeur* :
+Après **Ajouter**, un message le confirme et la personne est choisie dans *Demandeur* :
 
 - dans un **nouveau ticket**, GLPI recharge la page et le ticket prend l'entité de la personne ;
 - dans un **ticket existant**, pensez à **Sauvegarder** le ticket ;

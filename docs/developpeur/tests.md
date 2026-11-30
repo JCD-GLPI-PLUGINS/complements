@@ -20,6 +20,8 @@ demandes de fusion, et à la demande (*workflow_dispatch*).
 Le comportement se vérifie au navigateur, sur GLPI 11 et sur GLPI 12 :
 
 - **ticket** nouveau et existant : création, entité obligatoire, adresse connue, homonyme, compte désactivé ;
+- **fenêtre « Ajouter »** : double-clic, clics pendant l'attente, serveur lent, réseau coupé, fermeture pendant
+  l'apparition, réouverture après chaque façon de fermer (croix, Échap, clic à côté, Annuler) et après un ajout ;
 - **formulaire** avec chaque combinaison d'options, envoi compris ;
 - **réglages** : chaque interrupteur coupé puis rallumé, réglages gardés ;
 - **droits** : profil sans droit, technicien limité à une entité, interface simplifiée, appels directs ;
