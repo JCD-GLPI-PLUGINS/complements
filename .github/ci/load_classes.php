@@ -19,7 +19,7 @@ if (!isset($argv[3])) {
     $failed = 0;
     foreach ($files as $file) {
         // Un fichier sans déclaration de premier niveau est un script, pas une classe : il s'exécute au chargement
-        // et peut demander la base (rt/inc/chrono.class.php). Rien à charger hors de GLPI.
+        // et peut demander la base (une classe déclarée dans un « if »). Rien à charger hors de GLPI.
         if (!preg_match('/^(?:final |abstract |readonly )*(?:class|interface|trait|enum) \w+/m', file_get_contents($file))) {
             echo "--   " . basename($file) . " : script sans classe de premier niveau, non chargé\n";
             continue;
@@ -97,7 +97,7 @@ if (str_ends_with($file, '.class.php')) {
 }
 try {
     if (!class_exists($class) && !interface_exists($class) && !trait_exists($class)) {
-        // Pas une erreur pour GLPI, qui n'appelle alors simplement pas la classe (rt/inc/chrono.class.php ne la
+        // Pas une erreur pour GLPI, qui n'appelle alors simplement pas la classe (une classe déclarée dans un « if » ne la
         // déclare que sur la page d'un ticket) : signalé, sans faire échouer.
         echo "avertissement : la classe $class n'est pas déclarée au chargement de " . basename($file) . "\n";
     }

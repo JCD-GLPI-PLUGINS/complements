@@ -1,4 +1,4 @@
-# Options du champ Demandeur (Catalogue de services)
+# Compléments
 
 [![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
 
@@ -6,45 +6,47 @@
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
-*formrequester* est un plugin pour GLPI qui fait se comporter la question **Demandeur** des formulaires du **Catalogue de services** comme le champ Demandeur du formulaire de ticket : liste limitée à l'**entité** choisie, entité remplie d'après le demandeur, et **adresse mail** acceptée pour une personne absente de GLPI. Le plugin ne remplace rien : c'est GLPI qui crée le ticket. Sans option cochée, il ne fait rien.
+*Compléments* est un plugin pour GLPI qui ajoute aux **tickets** et aux **formulaires** ce qui leur manque, au choix : chaque fonction s'allume ou se coupe d'un interrupteur.
 
-![Un formulaire du Catalogue de services, entité choisie](docs/images/formulaire.png)
+![Les réglages du plugin](docs/images/reglages.png)
 
 ## Ce que fait le plugin
 
-- **Liste par entité, comme dans un ticket** : mêmes utilisateurs et groupes que le champ Demandeur d'un ticket (entité choisie et ses sous-entités).
-- **Le demandeur choisit l'entité** : l'entité se remplit avec la règle du ticket.
-- **E-mails** : une adresse tapée devient un demandeur par mail dans le ticket (question E-mail cachée, gérée par le plugin).
-- **« Obligatoire » garde son sens** : un demandeur ou une adresse.
-- **Réglage question par question** dans l'éditeur, options décochées par défaut ; retour au champ de GLPI en cas d'erreur.
-- **Journal** des erreurs du serveur et du navigateur.
+- **Bouton « Ajouter » un demandeur**, à côté de *Demandeur* dans un nouveau ticket, un ticket existant ou un formulaire : il crée le compte de la personne sans quitter la page et la choisit. Une adresse déjà connue est proposée plutôt que recréée.
+- **Lien « Choisir mon mot de passe »** : envoyé par GLPI à la personne, si on le coche. Aucun mot de passe ne circule.
+- **Chronomètre** en haut d'un ticket, avec ou sans démarrage automatique, aux couleurs choisies.
+- **Formulaires, adresses mail** : dans la question *Demandeur*, l'adresse d'une personne absente de GLPI devient un demandeur par mail.
+- **Formulaires, liste par entité** : la question *Demandeur* propose les personnes de l'entité choisie, comme dans un ticket, et le demandeur choisi remplit l'entité.
+- **Un réglage par fonction, un droit par profil** : une fonction coupée disparaît partout et garde ses réglages.
+
+*Compléments* remplace **formrequester** (« Options du champ Demandeur »), dont il reprend les réglages des formulaires, et reprend du plugin **RT** son bouton « + Ajouter » et son chronomètre (à partir de RT 1.6.5).
 
 ## Versions
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | `GLPI_12` | 1.0.0 | `formrequester-1.0.0_glpi12` (pré-version) |
-| 11.0.x | `GLPI_11` | 1.0.0 | `formrequester-1.0.0_glpi11` (pré-version) |
+| 12.0.x | `GLPI_12` | 1.1.0 | `complements-1.1.0_glpi12` (pré-version) |
+| 11.0.x | `GLPI_11` | 1.1.0 | `complements-1.1.0_glpi11` (pré-version) |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 
 ## Prérequis
 
-- GLPI : la série indiquée dans le tableau des versions, avec la version de PHP qu'elle demande.
-- Version bêta : les releases sont des préversions.
+- GLPI : la série indiquée dans le tableau des versions, avec la version de PHP qu'elle demande (extension `intl`, déjà demandée par GLPI).
+- Avec le plugin RT : RT 1.6.5 ou plus récent.
 
 ## Installation
 
 1. Téléchargez l'archive de la version qui correspond à votre GLPI (tableau ci-dessus).
-2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `formrequester`.
+2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `complements`.
 3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer**, puis sur **Activer**.
 
-Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](docs/administrateur/index.md).
+Depuis formrequester, ne le désinstallez pas : suivez le [guide d'installation](docs/administrateur/installation.md).
 
 ## Documentation
 
-- [Guide utilisateur](docs/utilisateur/index.md) : remplir la question Demandeur
-- [Guide administrateur](docs/administrateur/index.md) : installation, réglage d'un formulaire, les deux options, dépannage
+- [Guide utilisateur](docs/utilisateur/index.md) : ajouter un demandeur, chronomètre, question Demandeur d'un formulaire
+- [Guide administrateur](docs/administrateur/index.md) : installation, réglages, droits, formulaires, dépannage
 - [Documentation développeur](docs/developpeur/index.md) : architecture, appels AJAX, données, tests
 - [Journal des modifications](CHANGELOG.md)
 

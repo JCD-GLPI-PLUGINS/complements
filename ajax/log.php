@@ -2,16 +2,16 @@
 
 /**
  * -------------------------------------------------------------------------
- * Options du champ Demandeur (formrequester) — plugin GLPI
+ * Compléments (complements) — plugin GLPI
  * -------------------------------------------------------------------------
- * Erreurs remontées par le navigateur, écrites dans files/_log/formrequester.log.
+ * Erreurs remontées par le navigateur, écrites dans files/_log/complements.log.
  * POST level, message, context, page
  */
 
 Session::checkLoginUser();
 
-PluginFormrequesterRequester::respond('log', static function (): array {
-    PluginFormrequesterRequester::logFromBrowser(
+PluginComplementsRequester::respond('log', static function (): array {
+    PluginComplementsRequester::logFromBrowser(
         (string) ($_POST['level'] ?? 'error'),
         (string) ($_POST['message'] ?? ''),
         (string) ($_POST['context'] ?? ''),

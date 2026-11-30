@@ -1,6 +1,6 @@
-# Site de documentation formrequester (GitHub Pages, dossier docs/ de la branche GLPI_11).
-title: Options du champ Demandeur
-description: Documentation du plugin GLPI formrequester (question Demandeur du Catalogue de services limitée à l'entité, adresses mail acceptées) — utilisateurs, administrateurs, développeurs
+# Site de documentation complements (GitHub Pages, dossier docs/ de la branche GLPI_11).
+title: Compléments
+description: Documentation du plugin GLPI Compléments (bouton Ajouter un demandeur, chronomètre, question Demandeur des formulaires) — utilisateurs, administrateurs, développeurs
 lang: fr
 remote_theme: just-the-docs/just-the-docs@v0.10.0
 plugins:
@@ -15,7 +15,7 @@ mermaid:
   version: "10.9.1"
 
 aux_links:
-  "Dépôt GitHub": "https://github.com/GLPI-JCD/formrequester"
+  "Dépôt GitHub": "https://github.com/GLPI-JCD/complements"
 aux_links_new_tab: true
 
 footer_content: "© JCD Groupe — Joris Reinert · Licence GPL v3+ · Les captures montrent des données fictives."

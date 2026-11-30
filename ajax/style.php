@@ -2,7 +2,7 @@
 
 /**
  * -------------------------------------------------------------------------
- * Options du champ Demandeur (formrequester) — plugin GLPI
+ * Compléments (complements) — plugin GLPI
  * -------------------------------------------------------------------------
  * Feuille de style de la page d'un formulaire, chargée dans le <head> : masque dès l'affichage la question E-mail
  * gérée par le plugin. Rien à masquer, accès refusé ou erreur : feuille vide, la page reste celle de GLPI.
@@ -15,15 +15,15 @@ header('Content-Type: text/css; charset=UTF-8');
 Html::header_nocache();
 
 try {
-    $form = PluginFormrequesterRequester::getAnswerableForm((int) ($_GET['forms_id'] ?? 0));
-    echo PluginFormrequesterRequester::getRendererCss($form);
+    $form = PluginComplementsRequester::getAnswerableForm((int) ($_GET['forms_id'] ?? 0));
+    echo PluginComplementsRequester::getRendererCss($form);
 } catch (Throwable $e) {
     if (!in_array($e->getCode(), [403, 404], true)) {
-        PluginFormrequesterRequester::log('error', 'style : ' . $e->getMessage(), [
+        PluginComplementsRequester::log('error', 'style : ' . $e->getMessage(), [
             'exception' => get_class($e),
             'where'     => basename($e->getFile()) . ':' . $e->getLine(),
             'forms_id'  => $_GET['forms_id'] ?? null,
         ]);
     }
-    echo "/* formrequester : rien à masquer */\n";
+    echo "/* complements : rien à masquer */\n";
 }

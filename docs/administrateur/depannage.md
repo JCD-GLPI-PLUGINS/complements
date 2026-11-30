@@ -1,27 +1,50 @@
 ---
 title: Dépannage
 parent: Guide administrateur
-nav_order: 3
+nav_order: 5
 ---
 
 # Dépannage
 
+## Le bouton Ajouter n'apparaît pas
+
+- La fonction est désactivée, ou pas cochée à cet endroit, dans les [réglages](reglages.md).
+- Le profil n'a pas le droit **Ajouter un demandeur** ; après l'avoir donné, la personne change de profil ou se
+  reconnecte.
+- RT est encore en 1.6.4 ou plus ancien : la page de réglages le dit. Mettez RT à jour en 1.6.5.
+- Le champ *Demandeur* est en lecture seule ou masqué par le gabarit du ticket.
+- Formulaire : l'option **Bouton « Ajouter » un demandeur** n'est pas cochée sur la question, ou la destination ne prend
+  pas ses demandeurs dans cette question.
+- Juste après une mise à jour : **Ctrl+F5**, le navigateur garde l'ancien script.
+
+## Le bouton ou le chronomètre a disparu après RT 1.6.5
+
+RT 1.6.5 ne les contient plus : installez et activez **Compléments**, qui reprend leurs réglages et leurs droits.
+
+## Le mail « Choisir mon mot de passe » n'arrive pas
+
+- La page de réglages affiche un avertissement si l'envoi des mails de GLPI ou la notification *Password Initialization*
+  est coupé (Configuration → Notifications).
+- Il part avec la file des notifications de GLPI (action automatique `queuednotification`) : voyez **Administration →
+  File d'attente des notifications**.
+- Le lien n'est valable que 24 h par défaut : la personne peut utiliser *Mot de passe oublié* sur la page de connexion.
+
+## La personne ajoutée n'est pas demandeur du ticket
+
+Dans un ticket créé par un formulaire, GLPI ne garde qu'une personne habilitée dans l'entité du ticket : vérifiez que
+l'entité choisie dans la fenêtre est bien celle où va le ticket.
+
 ## La liste n'est pas limitée à l'entité
 
-- L'option **Liste par entité, comme dans un ticket** n'est pas cochée sur cette question.
+- L'option **Liste par entité, comme dans un ticket** n'est pas cochée sur cette question, ou elle est désactivée dans les
+  réglages.
 - La question *Entité* n'est pas celle que la destination utilise pour l'entité, ou il y en a plusieurs candidates
-  (voir [Réglage d'un formulaire](configuration.md)) ; le journal le signale.
+  (voir [Réglage d'un formulaire](formulaires.md)) ; le journal le signale.
 
-## L'option « Liste par entité » est grisée
+## Une option de la roue dentée est grisée
 
-Elle serait sans effet ; la bulle, au survol, dit pourquoi :
-
-- le formulaire n'a pas de question *Entité* ;
-- la destination du formulaire ne prend pas l'entité dans cette question (par exemple « Depuis le formulaire » ou
-  une entité fixe) ;
-- plusieurs questions *Entité* pourraient servir.
-
-Déjà cochée, elle reste décochable. Le serveur refuse aussi de l'activer dans ces cas.
+Elle serait sans effet ; la bulle, au survol, dit pourquoi. Déjà cochée, elle reste décochable. Le serveur refuse aussi
+d'activer une liste par entité sans effet.
 
 ## La case E-mails ne se coche pas, ou se décoche
 
@@ -32,7 +55,7 @@ Déjà cochée, elle reste décochable. Le serveur refuse aussi de l'activer dan
 ## Le formulaire refuse l'envoi avec une adresse seule
 
 La case « Obligatoire » de GLPI est cochée sur la question *Demandeur* (réglage fait à la main) : recliquez sur
-« Obligatoire » dans l'éditeur pour que le plugin reprenne la main. L'éditeur signale ce cas sous « Obligatoire ».
+« Obligatoire » dans l'éditeur pour que le plugin reprenne la main. L'éditeur signale ce cas par un panneau ⚠.
 
 ## Le champ Demandeur est redevenu celui de GLPI
 
@@ -43,5 +66,6 @@ liste par entité ni adresse mail. Regardez le journal.
 
 | Où | Contenu |
 |---|---|
-| `files/_log/formrequester.log` | Erreurs du serveur (avec la requête et la pile d'appels), erreurs remontées par le navigateur (appel en échec, erreur JavaScript), incohérences de configuration d'un formulaire (une fois par session), actions de la case E-mails. |
-| Console du navigateur | Messages préfixés `[formrequester]`. Traces détaillées : `localStorage.setItem('formrequester_debug', '1')`, puis recharger la page. |
+| `files/_log/complements.log` | Comptes créés, réglages changés, actions de l'éditeur, erreurs du serveur et du navigateur, incohérences de configuration d'un formulaire (une fois par session). |
+| Historique de GLPI (Administration → Journaux) | Chaque compte créé, avec son auteur. |
+| Console du navigateur | Messages préfixés `[complements]`. Traces détaillées des formulaires : `localStorage.setItem('complements_debug', '1')`, puis recharger la page. |
