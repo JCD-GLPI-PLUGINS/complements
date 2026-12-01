@@ -33,7 +33,7 @@ n'est modifié.
 2. **Configuration → Plugins** : GLPI marque *Options du champ Demandeur* **Remplacé**. Cliquez sur **Installer** puis
    **Activer** en face de **Compléments**.
 3. Supprimez le dossier `plugins/formrequester`, puis cliquez sur **Nettoyer** en face de lui si GLPI le propose.
-4. Remplacez le dossier `plugins/rt` par celui de RT 1.6.5, cliquez sur **Mettre à jour**, puis **Activer**.
+4. Remplacez le dossier `plugins/rt` par celui de la dernière version de RT (1.6.5 ou plus), cliquez sur **Mettre à jour**, puis **Activer**.
 
 Ce qui est repris :
 

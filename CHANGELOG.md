@@ -23,7 +23,7 @@ aux formulaires ce qui leur manque, une fonction par carte, chacune avec son int
 
 Mise à jour depuis formrequester 1.0.0 : **ne pas le désinstaller** ; copier le dossier `complements`, « Installer » puis
 « Activer », supprimer ensuite le dossier `formrequester`. Options des formulaires, réglages et droits de RT repris. Avec RT :
-passer RT en 1.6.5.
+passer RT à sa dernière version (1.6.5 ou plus).
 
 ---
 

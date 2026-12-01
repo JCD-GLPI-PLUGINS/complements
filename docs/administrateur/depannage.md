@@ -11,7 +11,7 @@ nav_order: 5
 - La fonction est désactivée, ou pas cochée à cet endroit, dans les [réglages](reglages.md).
 - Le profil n'a pas le droit **Ajouter un demandeur** ; après l'avoir donné, la personne change de profil ou se
   reconnecte.
-- RT est encore en 1.6.4 ou plus ancien : la page de réglages le dit. Mettez RT à jour en 1.6.5.
+- RT est encore en 1.6.4 ou plus ancien : la page de réglages le dit. Mettez RT à jour (dernière version, 1.6.5 ou plus).
 - Le champ *Demandeur* est en lecture seule ou masqué par le gabarit du ticket.
 - Formulaire : l'option **Bouton « Ajouter » un demandeur** n'est pas cochée sur la question, ou la destination ne prend
   pas ses demandeurs dans cette question.
