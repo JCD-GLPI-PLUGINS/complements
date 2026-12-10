@@ -29,5 +29,5 @@ Toute correction se fait sur les **deux** branches, avec le même numéro de ver
 
 Ici vont les champs, options et outils ajoutés aux tickets et aux formulaires qui **n'ont pas de rapport avec le sujet
 d'un autre plugin**. Ce qui sert le sujet d'un plugin reste chez lui (bons de livraison dans Gestion, temps de trajet et
-*Info entité* dans RT…). Toute fonction nouvelle a sa carte et son interrupteur dans les réglages, et sa ligne de droit si
+*Info entité* dans RT…). Toute fonction nouvelle a sa carte et sa case d’activation dans les réglages, et sa ligne de droit si
 elle en demande un.

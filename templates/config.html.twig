@@ -1,0 +1,84 @@
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+{% set modules = [
+   {
+      name: 'requester_active', icon: 'user-plus', title: 'Bouton « Ajouter » un demandeur',
+      help: "Crée un compte depuis le champ Demandeur. Réservé aux profils autorisés dans Administration → Profils → Compléments.",
+      options: [
+         ['requester_new', 'Nouveau ticket', ''],
+         ['requester_existing', 'Ticket existant', ''],
+         ['requester_form', 'Formulaires', 'À activer aussi sur chaque question Demandeur.'],
+         ['requester_link', 'Proposer le lien « Choisir mon mot de passe »', 'La notification GLPI permet à la personne de choisir elle-même son mot de passe.'],
+      ],
+   },
+   {
+      name: 'chrono_active', icon: 'stopwatch', title: 'Chronomètre',
+      help: 'Affiche le temps passé sur le ticket sans l’enregistrer. Réservé aux profils autorisés.',
+      options: [
+         ['chrono_new', 'Nouveau ticket', ''],
+         ['chrono_existing', 'Ticket existant', ''],
+         ['chrono_autostart', 'Démarre tout seul', 'Décoché, le chronomètre se lance avec le bouton.'],
+         ['chrono_buttons', 'Boutons pause et remise à zéro', 'Toujours affichés quand le chronomètre ne démarre pas tout seul.'],
+      ],
+   },
+   {
+      name: 'form_email', icon: 'mail', title: 'Formulaires : adresses mail',
+      help: 'Accepte une adresse qui n’existe pas dans GLPI. À activer sur chaque question Demandeur.',
+      usage: email_usage,
+   },
+   {
+      name: 'form_entity', icon: 'building', title: 'Formulaires : liste par entité',
+      help: 'Propose les personnes de l’entité choisie. À activer sur chaque question Demandeur.',
+      usage: entity_usage,
+   },
+] %}
+
+<div class="container-fluid complements-settings">
+   <form method="post" action="{{ action }}">
+      {% if with_csrf %}{{ fields.csrfField() }}{% endif %}
+      {% if old_rt %}
+         <div class="alert alert-info mb-3">
+            RT affiche encore son propre bouton et son chronomètre. Mettez RT à jour en {{ rt_version }} pour utiliser ceux de Compléments.
+         </div>
+      {% endif %}
+      {% for module in modules %}
+         <div class="card mb-3" data-complements-card>
+            <div class="card-header">
+               <h3 class="card-title"><i class="ti ti-{{ module.icon }} me-2" aria-hidden="true"></i>{{ module.title }}</h3>
+            </div>
+            <div class="card-body">
+               <div class="row">
+                  {{ fields.checkboxField(module.name, values[module.name] ? 1 : 0, __('Activer'), {
+                     helper: module.help, additional_attributes: {'data-complements-switch': ''},
+                  }) }}
+               </div>
+               <fieldset data-complements-body{% if not values[module.name] %} disabled class="opacity-50"{% endif %}>
+                  <div class="row">
+                     {% for option in module.options|default([]) %}
+                        {{ fields.checkboxField(option[0], values[option[0]] ? 1 : 0, option[1], {helper: option[2]}) }}
+                     {% endfor %}
+                     {% if module.name == 'chrono_active' %}
+                        {{ fields.colorField('chrono_color', values.chrono_color, __('Texte')) }}
+                        {{ fields.colorField('chrono_background', values.chrono_background, __('Fond')) }}
+                        <div class="col-12">
+                           <span class="badge px-3 py-2" data-complements-preview style="color:{{ values.chrono_color }};background:{{ values.chrono_background }}">0:12:34</span>
+                        </div>
+                     {% endif %}
+                  </div>
+               </fieldset>
+               {% if module.name == 'requester_active' and link_problem %}
+                  <div class="alert alert-warning mt-2 mb-0">{{ link_problem }}</div>
+               {% elseif module.usage is defined %}
+                  <div class="alert alert-info mt-2 mb-0">{{ module.usage }}</div>
+               {% endif %}
+            </div>
+         </div>
+      {% endfor %}
+
+      <div class="d-flex flex-row-reverse gap-2 mb-3">
+         <button type="submit" name="update" value="1" class="btn btn-primary">
+            <i class="ti ti-device-floppy" aria-hidden="true"></i><span>{{ _x('button', 'Save') }}</span>
+         </button>
+      </div>
+   </form>
+</div>

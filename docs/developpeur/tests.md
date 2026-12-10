@@ -23,7 +23,7 @@ Le comportement se vérifie au navigateur, sur GLPI 11 et sur GLPI 12 :
 - **fenêtre « Ajouter »** : double-clic, clics pendant l'attente, serveur lent, réseau coupé, fermeture pendant
   l'apparition, réouverture après chaque façon de fermer (croix, Échap, clic à côté, Annuler) et après un ajout ;
 - **formulaire** avec chaque combinaison d'options, envoi compris ;
-- **réglages** : chaque interrupteur coupé puis rallumé, réglages gardés ;
+- **réglages** : chaque case décochée puis cochée, réglages gardés ;
 - **droits** : profil sans droit, technicien limité à une entité, interface simplifiée, appels directs ;
 - **chronomètre** : démarrage, pause, remise à zéro, retour d'onglet, recherche générale coupée ;
 - **montée** depuis formrequester 1.0.0 et RT 1.6.4, dans les deux ordres.

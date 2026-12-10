@@ -6,7 +6,7 @@ nav_order: 2
 
 # Réglages
 
-**Configuration → Générale → Compléments** : une carte par fonction, un interrupteur **Activé / Désactivé** sur chacune.
+**Configuration → Générale → Compléments** : une carte par fonction, une case **Activer** sur chacune. Cliquez sur **Sauvegarder**, en bas à droite, pour appliquer les changements.
 
 ![Les réglages du plugin](../images/reglages.png)
 

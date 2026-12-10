@@ -13,7 +13,7 @@ permalink: /
 - dans la question *Demandeur* des formulaires : les **adresses mail** de personnes absentes de GLPI, et la **liste par
   entité**, comme dans un ticket.
 
-Chaque fonction s'allume ou se coupe d'un interrupteur (**Configuration → Générale → Compléments**). Une fonction coupée
+Chaque fonction s’active en cochant sa case (**Configuration → Générale → Compléments**). Une fonction coupée
 disparaît partout et garde ses réglages.
 
 ![Les réglages du plugin](images/reglages.png)

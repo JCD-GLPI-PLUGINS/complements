@@ -178,155 +178,17 @@ class PluginComplementsConfig extends CommonGLPI
 
         $usage = PluginComplementsRequester::countOptions();
 
-        echo "<div class='m-2 complements-settings'>";
-        echo "<form method='post' action='" . htmlescape($CFG_GLPI['root_doc'] . '/plugins/complements/front/config.form.php') . "'>";
-
-        if (self::isOldRtActive()) {
-            echo "<div class='alert alert-info mb-3' role='alert'><i class='ti ti-info-circle me-2'></i>"
-                . 'RT affiche encore son propre bouton et son chronomètre : mettez RT à jour en '
-                . htmlescape(self::RT_WITHOUT_EXTRAS) . ' pour que ceux de Compléments prennent le relais.</div>';
-        }
-
-        echo "<div class='row g-3'>";
-
-        self::card(
-            'requester_active',
-            'ti ti-user-plus',
-            'Bouton « Ajouter » un demandeur',
-            'À côté de « Demandeur » : crée le compte d\'une personne sans quitter la page, puis la choisit.',
-            'Réservé aux profils qui ont le droit « Ajouter un demandeur » : Administration → Profils → onglet Compléments.',
-            static function (): void {
-                self::group('Où l\'afficher', [
-                    ['requester_new', 'Nouveau ticket', ''],
-                    ['requester_existing', 'Ticket existant', ''],
-                    ['requester_form', 'Formulaires', 'À activer ensuite sur chaque question Demandeur : roue dentée → « Bouton Ajouter ».'],
-                ]);
-                self::group('Mot de passe', [
-                    ['requester_link', 'Proposer l\'envoi du lien « Choisir mon mot de passe »', 'Mail de GLPI (notification « Password Initialization ») : la personne choisit elle-même son mot de passe.'],
-                ]);
-                $problem = PluginComplementsNewrequester::linkProblem();
-                if ($problem !== '') {
-                    self::note('ti ti-alert-triangle text-warning', $problem);
-                }
-            }
-        );
-
-        self::card(
-            'chrono_active',
-            'ti ti-stopwatch',
-            'Chronomètre',
-            'En haut de la page d\'un ticket : le temps passé dessus. Il n\'enregistre rien.',
-            'Réservé aux profils qui ont le droit « Chronomètre » : Administration → Profils → onglet Compléments.',
-            static function (): void {
-                self::group('Où l\'afficher', [
-                    ['chrono_new', 'Nouveau ticket', ''],
-                    ['chrono_existing', 'Ticket existant', ''],
-                ]);
-                self::group('Fonctionnement', [
-                    ['chrono_autostart', 'Démarre tout seul', 'Décoché : on le lance avec le bouton ▶.'],
-                    ['chrono_buttons', 'Boutons pause et remise à zéro', 'Toujours affichés quand il ne démarre pas tout seul.'],
-                ]);
-                self::colors();
-            }
-        );
-
-        self::card(
-            'form_email',
-            'ti ti-mail',
-            'Formulaires : adresses mail',
-            'Dans « Demandeur », accepter l\'adresse d\'une personne qui n\'existe pas dans GLPI.',
-            'À activer sur chaque question Demandeur : roue dentée → « E-mails ». Coupée ici, l\'option disparaît de tous les formulaires.',
-            static function () use ($usage): void {
-                self::note('ti ti-forms', self::usageText($usage['email']));
-            }
-        );
-
-        self::card(
-            'form_entity',
-            'ti ti-building',
-            'Formulaires : liste par entité',
-            'Dans « Demandeur », seulement les personnes de l\'entité choisie, comme dans un ticket.',
-            'À activer sur chaque question Demandeur : roue dentée → « Liste par entité ». Coupée ici, la liste habituelle de GLPI revient partout.',
-            static function () use ($usage): void {
-                self::note('ti ti-forms', self::usageText($usage['entity']));
-            }
-        );
-
-        echo '</div>';
-
-        echo "<div class='mt-3'>";
-        echo Html::submit(_sx('button', 'Save'), ['name' => 'update', 'class' => 'btn btn-primary', 'icon' => 'ti ti-device-floppy']);
-        echo '</div>';
-        Html::closeForm();
-        echo '</div>';
-
+        \Glpi\Application\View\TemplateRenderer::getInstance()->display('@complements/config.html.twig', [
+            'action' => $CFG_GLPI['root_doc'] . '/plugins/complements/front/config.form.php',
+            'values' => self::all(),
+            'old_rt' => self::isOldRtActive(),
+            'rt_version' => self::RT_WITHOUT_EXTRAS,
+            'link_problem' => PluginComplementsNewrequester::linkProblem(),
+            'email_usage' => self::usageText($usage['email']),
+            'entity_usage' => self::usageText($usage['entity']),
+            'with_csrf' => true,
+        ]);
         echo Html::scriptBlock(self::script());
-    }
-
-    private static function card(
-        string $key,
-        string $icon,
-        string $title,
-        string $summary,
-        string $help,
-        callable $body
-    ): void {
-        $on = self::isOn($key);
-        echo "<div class='col-12 col-xl-6'>";
-        echo "<div class='card h-100' data-complements-card>";
-        echo "<div class='card-header d-flex align-items-center'>";
-        echo "<h3 class='card-title mb-0'><i class='" . htmlescape($icon) . " me-2' aria-hidden='true'></i>"
-            . htmlescape($title) . self::bubble($help) . '</h3>';
-        echo "<label class='form-check form-switch mb-0 ms-auto' title='Activer ou désactiver'>";
-        echo "<input type='hidden' name='" . htmlescape($key) . "' value='0'>";
-        echo "<input class='form-check-input' type='checkbox' name='" . htmlescape($key) . "' value='1'"
-            . " aria-label='" . htmlescape($title) . "' data-complements-switch" . ($on ? ' checked' : '') . '>';
-        echo "<span class='form-check-label' data-complements-state>" . ($on ? 'Activé' : 'Désactivé') . '</span>';
-        echo '</label>';
-        echo '</div>';
-        echo "<div class='card-body'>";
-        echo "<p class='text-muted mb-3'>" . htmlescape($summary) . '</p>';
-        echo '<fieldset data-complements-body' . ($on ? '' : " disabled style='opacity:.45'") . '>';
-        $body();
-        echo '</fieldset>';
-        echo '</div></div></div>';
-    }
-
-    /**
-     * @param array<int, array{0: string, 1: string, 2: string}> $boxes réglage, libellé, bulle
-     */
-    private static function group(string $title, array $boxes): void
-    {
-        echo "<div class='mb-3'>";
-        echo "<div class='fw-bold mb-1'>" . htmlescape($title) . '</div>';
-        foreach ($boxes as [$key, $label, $help]) {
-            echo "<input type='hidden' name='" . htmlescape($key) . "' value='0'>";
-            echo "<label class='form-check mb-1'>";
-            echo "<input class='form-check-input' type='checkbox' name='" . htmlescape($key) . "' value='1'"
-                . (self::isOn($key) ? ' checked' : '') . '>';
-            echo "<span class='form-check-label'>" . htmlescape($label) . ($help !== '' ? self::bubble($help) : '') . '</span>';
-            echo '</label>';
-        }
-        echo '</div>';
-    }
-
-    private static function colors(): void
-    {
-        $color      = htmlescape(self::text('chrono_color'));
-        $background = htmlescape(self::text('chrono_background'));
-        echo "<div class='fw-bold mb-1'>Couleurs</div>";
-        echo "<div class='d-flex flex-wrap align-items-center gap-3'>";
-        echo "<label class='d-flex align-items-center gap-2 mb-0'>Texte "
-            . "<input type='color' class='form-control form-control-color' name='chrono_color' value='$color'></label>";
-        echo "<label class='d-flex align-items-center gap-2 mb-0'>Fond "
-            . "<input type='color' class='form-control form-control-color' name='chrono_background' value='$background'></label>";
-        echo "<span class='badge px-3 py-2' data-complements-preview style='color:$color;background:$background'>0:12:34</span>";
-        echo '</div>';
-    }
-
-    private static function note(string $icon, string $text): void
-    {
-        echo "<div class='text-muted'><i class='" . htmlescape($icon) . " me-1' aria-hidden='true'></i>" . htmlescape($text) . '</div>';
     }
 
     private static function usageText(int $forms): string
@@ -336,12 +198,6 @@ class PluginComplementsConfig extends CommonGLPI
             $forms === 1 => 'Utilisée par 1 formulaire.',
             default      => "Utilisée par $forms formulaires.",
         };
-    }
-
-    private static function bubble(string $text): string
-    {
-        return " <i class='ti ti-info-circle text-muted ms-1' role='img' aria-label='" . htmlescape($text) . "'"
-            . " data-bs-toggle='tooltip' data-bs-placement='top' title='" . htmlescape($text) . "'></i>";
     }
 
     private static function script(): string
@@ -356,11 +212,9 @@ class PluginComplementsConfig extends CommonGLPI
                 page.querySelectorAll('[data-complements-card]').forEach((card) => {
                     const input = card.querySelector('[data-complements-switch]');
                     const body = card.querySelector('[data-complements-body]');
-                    const state = card.querySelector('[data-complements-state]');
                     input.addEventListener('change', () => {
                         body.disabled = !input.checked;
-                        body.style.opacity = input.checked ? '' : '.45';
-                        state.textContent = input.checked ? 'Activé' : 'Désactivé';
+                        body.classList.toggle('opacity-50', !input.checked);
                     });
                 });
                 // Chronomètre : sans démarrage automatique, les boutons sont obligatoires.
