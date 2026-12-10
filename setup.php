@@ -14,7 +14,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_COMPLEMENTS_VERSION', '1.1.0');
+define('PLUGIN_COMPLEMENTS_VERSION', '1.1.1');
 define('PLUGIN_COMPLEMENTS_MIN_GLPI', '12.0.0');
 define('PLUGIN_COMPLEMENTS_MAX_GLPI', '12.0.99');
 

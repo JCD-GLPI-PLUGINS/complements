@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 1.1.1 — 2026-12-10
+
+Les réglages du demandeur, du chronomètre et des formulaires sont regroupés en cartes. Les options s’activent avec des cases à cocher.
+
+Copier le dossier de la version prévue pour votre GLPI, puis choisir « Mettre à jour » et « Activer » dans **Configuration → Plugins**.
+
 ## 1.1.0 — 2026-11-30
 
 **Le plugin change de nom : formrequester (« Options du champ Demandeur ») devient Compléments.** Il ajoute aux tickets et
