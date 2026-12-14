@@ -73,7 +73,7 @@ function plugin_version_complements()
         'license'      => 'GPLv3+',
         // Ancien nom du plugin : GLPI marque l'ancien « Remplacé » et ne le charge plus.
         'oldname'      => 'formrequester',
-        'homepage'     => 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/complements/src/branch/GLPI_12/docs/index.md',
+        'homepage'     => 'https://jcd-glpi-plugins.github.io/complements/',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_COMPLEMENTS_MIN_GLPI,
