@@ -58,7 +58,7 @@ Aucun changement de base. Le numéro ne changeant pas sur GLPI 11, le navigateur
 Copier les fichiers suffit : pas de « Mettre à jour » à lancer.
 
 - Le lien du plugin (Configuration → Plugins) mène à sa documentation (il était vide).
-- **Documentation** : https://glpi-jcd.github.io/formrequester/ (guides utilisateur, administrateur et développeur).
+- **Documentation** : https://jcd-glpi-plugins.github.io/complements/ (guides utilisateur, administrateur et développeur).
 
 Première version (GLPI 11.0.x). Version bêta. Nom affiché : « Options du champ Demandeur (Catalogue de services) » (clé `formrequester`).
 
