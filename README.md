@@ -1,8 +1,8 @@
 # Compléments
 
-[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://jcd-glpi-plugins.github.io/complements/) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
 
-> 📖 **Documentation complète : [lire la documentation](docs/index.md)**
+> 📖 **Documentation complète : [lire la documentation](https://jcd-glpi-plugins.github.io/complements/)**
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
@@ -41,13 +41,13 @@ Prenez la version qui correspond à votre GLPI : une version prévue pour une s�
 2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `complements`.
 3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer**, puis sur **Activer**.
 
-Depuis formrequester, ne le désinstallez pas : suivez le [guide d'installation](docs/administrateur/installation.md).
+Depuis formrequester, ne le désinstallez pas : suivez le [guide d'installation](https://jcd-glpi-plugins.github.io/complements/administrateur/installation.html).
 
 ## Documentation
 
-- [Guide utilisateur](docs/utilisateur/index.md) : ajouter un demandeur, chronomètre, question Demandeur d'un formulaire
-- [Guide administrateur](docs/administrateur/index.md) : installation, réglages, droits, formulaires, dépannage
-- [Documentation développeur](docs/developpeur/index.md) : architecture, appels AJAX, données, tests
+- [Guide utilisateur](https://jcd-glpi-plugins.github.io/complements/utilisateur/) : ajouter un demandeur, chronomètre, question Demandeur d'un formulaire
+- [Guide administrateur](https://jcd-glpi-plugins.github.io/complements/administrateur/) : installation, réglages, droits, formulaires, dépannage
+- [Documentation développeur](https://jcd-glpi-plugins.github.io/complements/developpeur/) : architecture, appels AJAX, données, tests
 - [Journal des modifications](CHANGELOG.md)
 
 ## Licence
